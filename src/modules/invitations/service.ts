@@ -20,6 +20,8 @@ export interface TemplateTheme {
   layoutStyle?: 'arched-velvet' | 'solid-cards' | 'arched-minimal' | 'ornate-frame';
 }
 
+export type CelebrationSound = 'none' | 'zaghroota' | 'mabrouk' | 'wedding_chime';
+
 export interface InvitationContent {
   lang?: 'ar' | 'en';
   namesLang?: 'ar' | 'en';
@@ -32,6 +34,9 @@ export interface InvitationContent {
   subtitle?: string;
   message?: string;
   closingText?: string;
+  photoUrl?: string;
+  soundEffect?: CelebrationSound;
+  stickerPhrase?: string;
   envelopeEnabled?: boolean;
 }
 
@@ -89,10 +94,14 @@ export const createInvitationSchema = z.object({
   brideParents: z.string().trim().max(120).optional().or(z.literal('')),
   message: z.string().trim().max(600).optional().or(z.literal('')),
   closingText: z.string().trim().max(240).optional().or(z.literal('')),
+  photoUrl: z.string().trim().optional().or(z.literal('')),
+  soundEffect: z.enum(['none', 'zaghroota', 'mabrouk', 'wedding_chime']).default('zaghroota'),
+  stickerPhrase: z.string().trim().max(40).optional().or(z.literal('')),
+  publishImmediately: z.boolean().default(true),
   envelopeEnabled: z.boolean().default(true),
 });
 
-export type CreateInvitationInput = z.infer<typeof createInvitationSchema>;
+export type CreateInvitationInput = z.input<typeof createInvitationSchema>;
 
 export async function listActiveTemplates(): Promise<{
   data: TemplateRow[];
@@ -147,6 +156,9 @@ export async function createInvitation(
     groomParents: parsed.data.groomParents || '',
     brideParents: parsed.data.brideParents || '',
     message: parsed.data.message || '',
+    photoUrl: parsed.data.photoUrl || '',
+    soundEffect: parsed.data.soundEffect,
+    stickerPhrase: parsed.data.stickerPhrase || 'ألف مبروك ♥',
     closingText:
       parsed.data.closingText ||
       (parsed.data.lang === 'en'
@@ -155,6 +167,8 @@ export async function createInvitation(
     envelopeEnabled: parsed.data.envelopeEnabled,
   };
 
+  const publishNow = parsed.data.publishImmediately;
+
   const { data, error } = await supabase
     .from('invitations')
     .insert({
@@ -162,7 +176,8 @@ export async function createInvitation(
       owner_id: ownerId,
       slug: parsed.data.slug,
       template_key: parsed.data.templateKey,
-      status: 'draft',
+      status: publishNow ? 'published' : 'draft',
+      published_at: publishNow ? new Date().toISOString() : null,
       content,
     })
     .select('*')
@@ -176,6 +191,31 @@ export async function createInvitation(
   }
 
   return { data, error: null };
+}
+
+export async function uploadCouplePhoto(
+  ownerId: string,
+  file: File,
+): Promise<{ url: string | null; error: string | null }> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return { url: null, error: 'Supabase غير مُعدّ بعد.' };
+
+  if (file.size > 5 * 1024 * 1024) {
+    return { url: null, error: 'حجم الصورة يجب ألا يتجاوز 5 ميجابايت.' };
+  }
+
+  const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+  const safeExt = ['jpg', 'jpeg', 'png', 'webp'].includes(ext) ? ext : 'jpg';
+  const path = `${ownerId}/couple-${crypto.randomUUID()}.${safeExt}`;
+
+  const { error } = await supabase.storage
+    .from('farhetna-media')
+    .upload(path, file, { contentType: file.type || 'image/jpeg' });
+
+  if (error) return { url: null, error: error.message };
+
+  const { data } = supabase.storage.from('farhetna-media').getPublicUrl(path);
+  return { url: data.publicUrl, error: null };
 }
 
 export async function updateInvitationTemplate(

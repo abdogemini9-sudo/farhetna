@@ -25,8 +25,8 @@ function LoginPage() {
           <p className="mb-4 text-sm text-stone-600">
             تم تسجيل دخولك بحساب <strong dir="ltr">{user.email}</strong>.
           </p>
-          <Button onClick={() => void navigate({ to: '/dashboard' })}>
-            الانتقال إلى لوحة التحكم
+          <Button onClick={() => void navigate({ to: '/studio' })}>
+            الانتقال إلى استوديو التنفيذ ✨
           </Button>
         </Card>
       </div>
@@ -59,7 +59,7 @@ function LoginPage() {
 
     await refresh();
     setSubmitting(false);
-    await navigate({ to: '/dashboard' });
+    await navigate({ to: '/studio' });
   }
 
   return (

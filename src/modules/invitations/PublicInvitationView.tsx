@@ -1,6 +1,7 @@
 import { type FormEvent, type ReactNode, useEffect, useMemo, useState } from 'react';
 import { EVENT_CATEGORY_LABELS } from '@/modules/events';
 import { submitPublicRsvp } from '@/modules/rsvp';
+import { playCelebrationSound } from '@/modules/sharing';
 import type { PublicInvitationPayload } from './service';
 
 interface Props {
@@ -443,7 +444,10 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
 
             <button
               type="button"
-              onClick={() => setOpened(true)}
+              onClick={() => {
+                playCelebrationSound(content.soundEffect);
+                setOpened(true);
+              }}
               className="mt-6 rounded-full px-9 py-3 text-sm font-bold text-[#FFF7EB] shadow-md transition-transform hover:scale-105"
               style={{ backgroundColor: accent }}
             >
@@ -465,7 +469,20 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
           </p>
 
           <div className="my-4">
-            <WineEnvelopeArtwork accent={accent} gold={gold} />
+            {content.photoUrl ? (
+              <div
+                className="mx-auto w-56 overflow-hidden rounded-t-[110px] rounded-b-2xl border-4 bg-white p-1.5 shadow-xl"
+                style={{ borderColor: gold }}
+              >
+                <img
+                  src={content.photoUrl}
+                  alt={event.title}
+                  className="h-64 w-full rounded-t-[100px] rounded-b-xl object-cover"
+                />
+              </div>
+            ) : (
+              <WineEnvelopeArtwork accent={accent} gold={gold} />
+            )}
           </div>
 
           {hasCouple ? (

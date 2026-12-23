@@ -21,6 +21,8 @@ export {
   sanitizeSlug,
   updateInvitationStatus,
   updateInvitationTemplate,
+  uploadCouplePhoto,
+  type CelebrationSound,
   type CreateInvitationInput,
   type InvitationContent,
   type InvitationRow,

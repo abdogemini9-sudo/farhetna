@@ -119,37 +119,39 @@ function HomePage() {
             </span>
 
             <h1 className="font-serif text-3xl font-bold leading-snug sm:text-5xl">
-              صمّم دعوة فرحك الرقمية
+              نصمّم وننفّذ دعوة فرحك الرقمية
               <br />
-              <span className="text-gold-500">بفخامة الظرف الملكي</span> في دقائق
+              <span className="text-gold-500">بفخامة الظرف الملكي</span> وتوصلك جاهزة
             </h1>
 
             <p className="max-w-xl text-sm leading-relaxed text-ivory-100/85 sm:text-base">
-              اختار من بين 8 قوالب عالمية فاخرة بلمسة مصرية — حدد لغة الدعوة والأسماء (عربي أو
-              إنجليزي)، بدّل القالب في أي وقت، وشاركها مع ضيوفك على واتساب باسم كل ضيف على الظرف.
+              استعرض نماذجنا الفاخرة واختار التصميم اللي يعجبك، وكلمنا على واتساب ننفّذلك الدعوة
+              كاملة بصورة العروسين + استيكر واتساب بالزغروطة واللينك + خريطة القاعة وتأكيد الحضور.
             </p>
 
             <div className="flex flex-wrap gap-3 pt-2">
+              <a
+                href={
+                  'https://wa.me/?text=' +
+                  encodeURIComponent('أهلاً منصة فرحتنا! عاوز أطلب تنفيذ دعوة رقمية لمناسبتي 🎉')
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-600 px-6 py-3 text-base font-bold text-white no-underline shadow-md transition-colors hover:bg-emerald-500"
+              >
+                اطلب دعوتك الآن عبر واتساب 💬
+              </a>
               <Link to="/demo/$tpl" params={{ tpl: 'minimalism-v3-dark-red' }}>
                 <Button variant="secondary" size="lg">
-                  جرّب قالب Minimalism V3 لايف
-                </Button>
-              </Link>
-              <Link to="/dashboard">
-                <Button
-                  variant="ghost"
-                  size="lg"
-                  className="border border-ivory-100/35 text-ivory-50 hover:bg-ivory-50/10 hover:text-ivory-50"
-                >
-                  ابدأ تصميم دعوتك مجاناً
+                  شاهد النماذج لايف
                 </Button>
               </Link>
             </div>
 
             <div className="flex flex-wrap gap-x-5 gap-y-2 pt-2 text-xs font-bold text-ivory-100/80">
-              <span>✓ مجاني للتصميم والتجربة 3 أيام</span>
+              <span>✓ دعوة + صورة العروسين + استيكر واتساب بالزغروطة</span>
               <span>✓ أسماء عربي أو إنجليزي باختيارك</span>
-              <span>✓ بدّل القالب في أي وقت</span>
+              <span>✓ تنفيذ وتسليم سريع</span>
             </div>
           </div>
 
