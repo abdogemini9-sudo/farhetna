@@ -8,3 +8,5 @@ export const RESELLER_MODULE: DomainModuleDescriptor = {
   roles: ['reseller', 'admin'],
   responsibilityAr: 'إدارة قاعات الأفراح ومخططي الحفلات والعملاء التابعين لهم وحصصهم.',
 };
+
+export { getMyResellerAccount, type ResellerAccountRow } from './service';

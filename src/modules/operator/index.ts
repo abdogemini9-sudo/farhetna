@@ -8,3 +8,5 @@ export const OPERATOR_MODULE: DomainModuleDescriptor = {
   roles: ['operator', 'admin'],
   responsibilityAr: 'دعم العملاء، مراجعة المحتوى، ومساعدة المستخدمين في تجهيز الدعوات.',
 };
+
+export { listOperatorInvitations, type OperatorInvitationRow } from './service';

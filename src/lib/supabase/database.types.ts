@@ -1,8 +1,7 @@
 /**
- * FARHETNA — Typed PostgreSQL / Supabase Database Contract (Phase 2)
+ * FARHETNA — Typed PostgreSQL / Supabase Database Contract (Phases 1–4)
  *
- * Mirrors `supabase/migrations/0001_phase1_core_schema.sql` and
- * `supabase/migrations/0002_phase2_guests_rsvp_analytics.sql`.
+ * Mirrors migrations 0001 through 0003 under `supabase/migrations/`.
  */
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
@@ -13,8 +12,11 @@ export type EventCategoryKey =
   'wedding' | 'engagement' | 'katb_ketab' | 'birthday' | 'graduation' | 'other';
 
 export type InvitationStatus = 'draft' | 'published' | 'archived';
-
 export type RsvpStatus = 'pending' | 'attending' | 'declined';
+export type SubscriptionStatus = 'active' | 'past_due' | 'canceled' | 'pending';
+export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded';
+export type AiJobKind = 'copy' | 'image' | 'sticker' | 'music';
+export type AiJobStatus = 'queued' | 'processing' | 'completed' | 'failed';
 
 export interface Database {
   public: {
@@ -213,6 +215,118 @@ export interface Database {
         Update: never;
         Relationships: [];
       };
+      plans: {
+        Row: {
+          key: string;
+          name_ar: string;
+          name_en: string;
+          price_egp: number;
+          billing_cycle: 'free' | 'one_time' | 'monthly';
+          max_invitations: number;
+          max_guests_per_invitation: number;
+          ai_credits: number;
+          active: boolean;
+          sort_order: number;
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      subscriptions: {
+        Row: {
+          id: string;
+          owner_id: string;
+          plan_key: string;
+          status: SubscriptionStatus;
+          ai_credits_remaining: number;
+          current_period_end: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      payments: {
+        Row: {
+          id: string;
+          owner_id: string;
+          plan_key: string;
+          amount_egp: number;
+          provider: 'paymob' | 'instapay_manual' | 'fawry';
+          provider_reference: string | null;
+          status: PaymentStatus;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          owner_id: string;
+          plan_key: string;
+          amount_egp: number;
+          provider?: 'paymob' | 'instapay_manual' | 'fawry';
+          status?: 'pending';
+        };
+        Update: never;
+        Relationships: [];
+      };
+      ai_jobs: {
+        Row: {
+          id: string;
+          owner_id: string;
+          invitation_id: string | null;
+          kind: AiJobKind;
+          prompt: string;
+          status: AiJobStatus;
+          result_text: string | null;
+          result_asset_path: string | null;
+          error_message: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      reseller_accounts: {
+        Row: {
+          id: string;
+          owner_id: string;
+          business_name: string;
+          city: string;
+          monthly_quota: number;
+          active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          owner_id: string;
+          business_name: string;
+          city?: string;
+          monthly_quota?: number;
+        };
+        Update: {
+          business_name?: string;
+          city?: string;
+          monthly_quota?: number;
+          active?: boolean;
+        };
+        Relationships: [];
+      };
+      audit_logs: {
+        Row: {
+          id: number;
+          actor_id: string | null;
+          action: string;
+          target_type: string;
+          target_id: string | null;
+          metadata: Json;
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -244,12 +358,24 @@ export interface Database {
         Args: { p_invitation_id: string };
         Returns: Json;
       };
+      admin_get_platform_overview: {
+        Args: Record<string, never>;
+        Returns: Json;
+      };
+      admin_update_user_role: {
+        Args: { p_user_id: string; p_role: AppRole };
+        Returns: undefined;
+      };
     };
     Enums: {
       app_role: AppRole;
       event_category_key: EventCategoryKey;
       invitation_status: InvitationStatus;
       rsvp_status: RsvpStatus;
+      subscription_status: SubscriptionStatus;
+      payment_status: PaymentStatus;
+      ai_job_kind: AiJobKind;
+      ai_job_status: AiJobStatus;
     };
     CompositeTypes: Record<string, never>;
   };

@@ -8,9 +8,11 @@ interface AppShellProps {
   children: ReactNode;
 }
 
-const NAV_ITEMS = [
+const BASE_NAV_ITEMS = [
   { to: '/', label: 'الرئيسية' },
   { to: '/dashboard', label: 'لوحة التحكم' },
+  { to: '/ai-studio', label: 'AI Studio' },
+  { to: '/billing', label: 'الباقات' },
   { to: '/modules', label: 'الوحدات' },
   { to: '/status', label: 'الحالة' },
 ] as const;
@@ -18,6 +20,7 @@ const NAV_ITEMS = [
 export function AppShell({ children }: AppShellProps) {
   const { env } = getPublicEnv();
   const { user, profile, logout } = useAuth();
+  const role = profile?.role;
 
   return (
     <div className="flex min-h-screen flex-col bg-ivory-50 text-stone-900" dir="rtl">
@@ -32,13 +35,13 @@ export function AppShell({ children }: AppShellProps) {
                 {env.VITE_APP_NAME}
               </span>
               <span className="block text-[11px] font-semibold text-stone-500">
-                FARHETNA • Phase 1 MVP
+                FARHETNA • منصة الدعوات الرقمية
               </span>
             </div>
           </Link>
 
-          <nav aria-label="التنقل الرئيسي" className="flex flex-wrap items-center gap-1 sm:gap-2">
-            {NAV_ITEMS.map((item) => (
+          <nav aria-label="التنقل الرئيسي" className="flex flex-wrap items-center gap-1 sm:gap-1.5">
+            {BASE_NAV_ITEMS.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
@@ -46,11 +49,50 @@ export function AppShell({ children }: AppShellProps) {
                 inactiveProps={{
                   className: 'text-stone-700 hover:bg-brand-50 hover:text-brand-800',
                 }}
-                className="rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors sm:text-sm"
+                className="rounded-full px-3 py-1.5 text-xs font-bold transition-colors sm:text-sm"
               >
                 {item.label}
               </Link>
             ))}
+
+            {(role === 'operator' || role === 'admin') && (
+              <Link
+                to="/operator"
+                activeProps={{ className: 'bg-brand-800 text-ivory-50' }}
+                inactiveProps={{
+                  className: 'text-stone-700 hover:bg-brand-50 hover:text-brand-800',
+                }}
+                className="rounded-full px-3 py-1.5 text-xs font-bold transition-colors sm:text-sm"
+              >
+                التشغيل
+              </Link>
+            )}
+
+            {(role === 'reseller' || role === 'admin') && (
+              <Link
+                to="/reseller"
+                activeProps={{ className: 'bg-brand-800 text-ivory-50' }}
+                inactiveProps={{
+                  className: 'text-stone-700 hover:bg-brand-50 hover:text-brand-800',
+                }}
+                className="rounded-full px-3 py-1.5 text-xs font-bold transition-colors sm:text-sm"
+              >
+                الشركاء
+              </Link>
+            )}
+
+            {role === 'admin' && (
+              <Link
+                to="/admin"
+                activeProps={{ className: 'bg-brand-800 text-ivory-50' }}
+                inactiveProps={{
+                  className: 'text-stone-700 hover:bg-brand-50 hover:text-brand-800',
+                }}
+                className="rounded-full px-3 py-1.5 text-xs font-bold transition-colors sm:text-sm"
+              >
+                الإدارة
+              </Link>
+            )}
 
             {user ? (
               <div className="flex items-center gap-2 border-s border-brand-800/15 ps-2">
@@ -64,7 +106,7 @@ export function AppShell({ children }: AppShellProps) {
             ) : (
               <Link to="/login">
                 <Button variant="secondary" size="sm">
-                  تسجيل الدخول
+                  دخول
                 </Button>
               </Link>
             )}

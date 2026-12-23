@@ -8,3 +8,13 @@ export const AI_STUDIO_MODULE: DomainModuleDescriptor = {
   roles: ['customer', 'reseller'],
   responsibilityAr: 'توليد نصوص الدعوات والصور والملصقات والموسيقى عبر Supabase Edge Functions.',
 };
+
+export {
+  AI_JOB_KIND_LABELS,
+  listMyAiJobs,
+  submitAiJob,
+  submitAiJobSchema,
+  type AiJobKind,
+  type AiJobRow,
+  type SubmitAiJobInput,
+} from './service';

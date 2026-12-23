@@ -11,6 +11,7 @@ export default tseslint.config(
       '.tanstack/**',
       '.wrangler/**',
       '.cloudflare/**',
+      'supabase/functions/**',
       'node_modules/**',
       'src/routeTree.gen.ts',
     ],
