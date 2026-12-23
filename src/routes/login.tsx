@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from 'react';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import { Button, Card, EmptyState, ErrorState, StatusBadge } from '@/components/ui';
+import { BrandLogo, Button, Card, EmptyState, ErrorState } from '@/components/ui';
 import { signInWithEmail, signUpWithEmail, useAuth } from '@/modules/auth';
 
 export const Route = createFileRoute('/login')({
@@ -62,13 +62,13 @@ function LoginPage() {
 
   return (
     <div className="mx-auto max-w-md space-y-6 py-6">
-      <div className="text-center">
-        <StatusBadge tone="brand">Supabase Auth</StatusBadge>
-        <h1 className="mt-3 font-serif text-3xl font-bold text-brand-900">
+      <div className="flex flex-col items-center text-center">
+        <BrandLogo size="lg" showTagline={false} />
+        <h1 className="mt-4 font-serif text-3xl font-bold text-brand-900">
           {mode === 'signin' ? 'تسجيل الدخول إلى فرحتنا' : 'إنشاء حساب جديد'}
         </h1>
         <p className="mt-1 text-sm text-stone-600">
-          إدارة مناسباتك ودعواتك الرقمية بأمان كامل عبر Supabase Auth.
+          صمّم وأدر دعوات مناسباتك السعيدة بكل سهولة وأمان.
         </p>
       </div>
 

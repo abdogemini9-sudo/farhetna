@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6b1d24" />
+      <stop offset="100%" stop-color="#35090d" />
+    </linearGradient>
+    <linearGradient id="gold" x1="12" y1="14" x2="52" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f3d999" />
+      <stop offset="55%" stop-color="#d4af6a" />
+      <stop offset="100%" stop-color="#a87f3d" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bg)" />
+  <rect x="4" y="4" width="56" height="56" rx="13" stroke="url(#gold)" stroke-opacity="0.45" stroke-width="1.4" />
+  <rect x="13" y="19" width="38" height="26" rx="4" stroke="url(#gold)" stroke-width="2.4" fill="rgba(212,175,106,0.12)" />
+  <path d="M14.5 21 L32 34 L49.5 21" stroke="url(#gold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="32" cy="34" r="6.5" fill="url(#gold)" />
+  <path d="M32 37.3 C32 37.3 28.6 35.1 28.6 33.1 C28.6 32.1 29.4 31.3 30.4 31.3 C31.1 31.3 31.7 31.7 32 32.3 C32.3 31.7 32.9 31.3 33.6 31.3 C34.6 31.3 35.4 32.1 35.4 33.1 C35.4 35.1 32 37.3 32 37.3 Z" fill="#511419" />
+</svg>

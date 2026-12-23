@@ -18,13 +18,29 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'فرحتنا | FARHETNA — منصة الدعوات الرقمية المصرية' },
+      { name: 'theme-color', content: '#511419' },
+      { title: 'فرحتنا | منصة الدعوات الرقمية المصرية' },
       {
         name: 'description',
-        content: 'منصة فرحتنا (FARHETNA) — منصة SaaS مصرية لإنشاء وإدارة الدعوات الرقمية.',
+        content:
+          'منصة فرحتنا — صمّم دعوة فرحك أو خطوبتك الرقمية بفخامة الظرف الملكي مع تأكيد الحضور ومشاركة واتساب وكود QR.',
       },
+      { property: 'og:type', content: 'website' },
+      { property: 'og:title', content: 'فرحتنا | منصة الدعوات الرقمية المصرية' },
+      {
+        property: 'og:description',
+        content:
+          'صمّم دعوة فرحك الرقمية بفخامة الظرف الملكي باسم كل ضيف مع خريطة القاعة وتأكيد الحضور الفوري.',
+      },
+      { property: 'og:image', content: '/og-image.jpg' },
+      { name: 'twitter:card', content: 'summary_large_image' },
+      { name: 'twitter:image', content: '/og-image.jpg' },
     ],
     links: [
+      { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+      { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
+      { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+      { rel: 'manifest', href: '/manifest.webmanifest' },
       { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
       { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
       {

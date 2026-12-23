@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Button } from '@/components/ui';
-import { getPublicEnv } from '@/config/env';
+import { BrandLogo, Button } from '@/components/ui';
 import { useAuth } from '@/modules/auth';
 
 interface AppShellProps {
@@ -16,7 +15,6 @@ const CUSTOMER_NAV_ITEMS = [
 ] as const;
 
 export function AppShell({ children }: AppShellProps) {
-  const { env } = getPublicEnv();
   const { user, profile, logout } = useAuth();
   const role = profile?.role;
 
@@ -24,18 +22,8 @@ export function AppShell({ children }: AppShellProps) {
     <div className="flex min-h-screen flex-col bg-ivory-50 text-stone-900" dir="rtl">
       <header className="sticky top-0 z-30 border-b border-brand-800/10 bg-ivory-50/92 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
-          <Link to="/" className="flex items-center gap-3 text-brand-900 no-underline">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-800 font-serif text-lg font-bold text-ivory-100 shadow-xs">
-              ف
-            </span>
-            <div>
-              <span className="block text-base font-extrabold leading-tight">
-                {env.VITE_APP_NAME}
-              </span>
-              <span className="block text-[11px] font-semibold text-stone-500">
-                دعوات رقمية فاخرة للمناسبات المصرية
-              </span>
-            </div>
+          <Link to="/" className="no-underline">
+            <BrandLogo size="md" />
           </Link>
 
           <nav aria-label="التنقل الرئيسي" className="flex flex-wrap items-center gap-1 sm:gap-1.5">
