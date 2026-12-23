@@ -25,6 +25,26 @@ export interface AuthActionResult {
 const NOT_CONFIGURED_MSG =
   'لم يتم ربط مشروع Supabase بعد. أضف VITE_SUPABASE_URL و VITE_SUPABASE_ANON_KEY في ملف .env أولاً.';
 
+function translateAuthError(message: string): string {
+  const lower = message.toLowerCase();
+  if (lower.includes('invalid login credentials')) {
+    return 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+  }
+  if (lower.includes('email not confirmed')) {
+    return 'البريد الإلكتروني غير مؤكد بعد. يرجى التحقق من بريدك أو التواصل مع الدعم.';
+  }
+  if (lower.includes('user already registered')) {
+    return 'هذا البريد الإلكتروني مسجّل بالفعل. جرّب تسجيل الدخول بدلاً من إنشاء حساب جديد.';
+  }
+  if (lower.includes('rate limit')) {
+    return 'تم تجاوز عدد المحاولات المسموح به مؤقتاً. انتظر دقيقة وحاول مرة أخرى.';
+  }
+  if (lower.includes('password should be at least')) {
+    return 'كلمة المرور يجب أن تتكون من 6 أحرف على الأقل.';
+  }
+  return message;
+}
+
 export async function signInWithEmail(input: SignInInput): Promise<AuthActionResult> {
   const parsed = signInSchema.safeParse(input);
   if (!parsed.success) {
@@ -42,10 +62,7 @@ export async function signInWithEmail(input: SignInInput): Promise<AuthActionRes
   if (error) {
     return {
       ok: false,
-      error:
-        error.message === 'Invalid login credentials'
-          ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة'
-          : error.message,
+      error: translateAuthError(error.message),
     };
   }
 
@@ -72,7 +89,7 @@ export async function signUpWithEmail(input: SignUpInput): Promise<AuthActionRes
   });
 
   if (error) {
-    return { ok: false, error: error.message };
+    return { ok: false, error: translateAuthError(error.message) };
   }
 
   return {

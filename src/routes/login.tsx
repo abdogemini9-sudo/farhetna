@@ -9,7 +9,7 @@ export const Route = createFileRoute('/login')({
 
 function LoginPage() {
   const navigate = useNavigate();
-  const { configured, user } = useAuth();
+  const { configured, user, refresh } = useAuth();
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -44,19 +44,21 @@ function LoginPage() {
         ? await signInWithEmail({ email, password })
         : await signUpWithEmail({ fullName, email, password });
 
-    setSubmitting(false);
-
     if (!res.ok) {
+      setSubmitting(false);
       setError(res.error ?? 'تعذر إتمام العملية.');
       return;
     }
 
     if (res.needsEmailConfirmation) {
+      setSubmitting(false);
       setNotice('تم إنشاء الحساب! يرجى تأكيد بريدك الإلكتروني ثم تسجيل الدخول.');
       setMode('signin');
       return;
     }
 
+    await refresh();
+    setSubmitting(false);
     await navigate({ to: '/dashboard' });
   }
 
