@@ -55,12 +55,12 @@ function RootDocument({ children }: { children: ReactNode }) {
 
 function RootLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const isPublicInvitation = pathname.startsWith('/i/');
+  const isFullBleed = pathname.startsWith('/i/') || pathname.startsWith('/demo/');
 
   return (
     <RootDocument>
       <AuthProvider>
-        {isPublicInvitation ? (
+        {isFullBleed ? (
           <Outlet />
         ) : (
           <AppShell>
