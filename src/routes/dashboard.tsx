@@ -449,7 +449,12 @@ function DashboardPage() {
                       <p className="mt-1 text-xs text-stone-600">القالب: {inv.template_key}</p>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link to="/invitations/$id" params={{ id: inv.id }}>
+                        <Button variant="secondary" size="sm">
+                          الضيوف والتحليلات
+                        </Button>
+                      </Link>
                       {inv.status === 'published' && (
                         <Link to="/i/$slug" params={{ slug: inv.slug }}>
                           <Button variant="secondary" size="sm">

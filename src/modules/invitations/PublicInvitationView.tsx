@@ -1,17 +1,26 @@
-import { useState } from 'react';
+import { type FormEvent, useState } from 'react';
 import { EVENT_CATEGORY_LABELS } from '@/modules/events';
+import { submitPublicRsvp } from '@/modules/rsvp';
 import type { PublicInvitationPayload } from './service';
 
 interface Props {
   invitation: PublicInvitationPayload;
+  guestCode?: string | null;
 }
 
-export function PublicInvitationView({ invitation }: Props) {
-  const { content, event, template } = invitation;
+export function PublicInvitationView({ invitation, guestCode }: Props) {
+  const { content, event, template, guest } = invitation;
   const accent = template.theme.accent ?? '#511419';
   const bg = template.theme.bg ?? '#FFF7EB';
   const fg = template.theme.fg ?? '#3d1518';
+
   const [opened, setOpened] = useState(content.envelopeEnabled === false);
+  const [rsvpName, setRsvpName] = useState(guest?.full_name ?? '');
+  const [attending, setAttending] = useState(true);
+  const [partySize, setPartySize] = useState(1);
+  const [rsvpMessage, setRsvpMessage] = useState('');
+  const [sendingRsvp, setSendingRsvp] = useState(false);
+  const [rsvpNotice, setRsvpNotice] = useState<{ ok: boolean; text: string } | null>(null);
 
   const hasCouple = Boolean(content.groomName && content.brideName);
   const formattedDate = event.starts_at
@@ -20,6 +29,26 @@ export function PublicInvitationView({ invitation }: Props) {
         timeStyle: 'short',
       })
     : null;
+
+  async function handleRsvpSubmit(e: FormEvent) {
+    e.preventDefault();
+    setSendingRsvp(true);
+    setRsvpNotice(null);
+    const res = await submitPublicRsvp(invitation.slug, {
+      guestName: rsvpName,
+      attending,
+      partySize: attending ? partySize : 0,
+      message: rsvpMessage,
+      guestCode: guestCode ?? null,
+    });
+    setSendingRsvp(false);
+    if (res.ok) {
+      setRsvpNotice({ ok: true, text: 'تم تسجيل ردك بنجاح! شكراً لمشاركتنا فرحتنا.' });
+      setRsvpMessage('');
+    } else {
+      setRsvpNotice({ ok: false, text: res.error ?? 'تعذر تسجيل الرد الآن.' });
+    }
+  }
 
   return (
     <div
@@ -44,6 +73,17 @@ export function PublicInvitationView({ invitation }: Props) {
             >
               ♥
             </div>
+
+            {guest && (
+              <div
+                className="mb-4 rounded-xl border px-4 py-2.5"
+                style={{ borderColor: `${accent}35`, backgroundColor: `${accent}0f` }}
+              >
+                <div className="text-xs opacity-80">{guest.greeting || 'دعوة خاصة لحضرة'}</div>
+                <div className="mt-0.5 text-lg font-extrabold">{guest.full_name}</div>
+              </div>
+            )}
+
             <p className="text-xs font-bold opacity-80">{EVENT_CATEGORY_LABELS[event.category]}</p>
             {hasCouple ? (
               <h1 className="mt-2 font-serif text-4xl font-bold">
@@ -155,6 +195,114 @@ export function PublicInvitationView({ invitation }: Props) {
             )}
           </section>
         )}
+
+        {/* Interactive RSVP Section */}
+        <section
+          className="space-y-4 rounded-2xl border px-6 py-6 text-start"
+          style={{ borderColor: `${accent}28`, backgroundColor: '#ffffff' }}
+        >
+          <div className="text-center">
+            <h2 className="font-serif text-2xl font-bold" style={{ color: accent }}>
+              تأكيد الحضور
+            </h2>
+            <p className="mt-1 text-xs text-stone-600">
+              حضوركم يشرفنا، يرجى تأكيد الحضور لنستقبلكم بأجمل ترحيب.
+            </p>
+          </div>
+
+          <form onSubmit={(e) => void handleRsvpSubmit(e)} className="space-y-3.5">
+            <div>
+              <label className="mb-1 block text-xs font-bold text-stone-700">الاسم الكامل</label>
+              <input
+                type="text"
+                required
+                minLength={2}
+                maxLength={100}
+                value={rsvpName}
+                onChange={(e) => setRsvpName(e.target.value)}
+                placeholder="اكتب اسمك"
+                className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm outline-none"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setAttending(true)}
+                className="rounded-xl border px-3 py-2.5 text-xs font-bold transition-colors"
+                style={
+                  attending
+                    ? { borderColor: accent, backgroundColor: `${accent}12`, color: accent }
+                    : { borderColor: '#d6d3d1', color: '#57534e' }
+                }
+              >
+                ✓ سأحضر بإذن الله
+              </button>
+              <button
+                type="button"
+                onClick={() => setAttending(false)}
+                className="rounded-xl border px-3 py-2.5 text-xs font-bold transition-colors"
+                style={
+                  !attending
+                    ? { borderColor: accent, backgroundColor: `${accent}12`, color: accent }
+                    : { borderColor: '#d6d3d1', color: '#57534e' }
+                }
+              >
+                ✕ أعتذر عن الحضور
+              </button>
+            </div>
+
+            {attending && (
+              <div>
+                <label className="mb-1 block text-xs font-bold text-stone-700">
+                  عدد الحضور (شامل حضرتك)
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={20}
+                  value={partySize}
+                  onChange={(e) => setPartySize(Number(e.target.value || 1))}
+                  className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm"
+                />
+              </div>
+            )}
+
+            <div>
+              <label className="mb-1 block text-xs font-bold text-stone-700">
+                رسالة أو تهنئة (اختياري)
+              </label>
+              <textarea
+                rows={2}
+                maxLength={500}
+                value={rsvpMessage}
+                onChange={(e) => setRsvpMessage(e.target.value)}
+                placeholder="اكتب كلمة جميلة لصاحب المناسبة..."
+                className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={sendingRsvp}
+              className="w-full rounded-full py-3 text-sm font-bold text-ivory-50 transition-opacity disabled:opacity-50"
+              style={{ backgroundColor: accent }}
+            >
+              {sendingRsvp ? 'جارٍ التسجيل...' : 'تأكيد وإرسال الرد'}
+            </button>
+
+            {rsvpNotice && (
+              <p
+                role="status"
+                className={`text-center text-xs font-bold ${
+                  rsvpNotice.ok ? 'text-emerald-700' : 'text-rose-700'
+                }`}
+              >
+                {rsvpNotice.text}
+              </p>
+            )}
+          </form>
+        </section>
 
         {content.closingText && (
           <p className="pt-2 text-sm font-semibold opacity-85">{content.closingText}</p>

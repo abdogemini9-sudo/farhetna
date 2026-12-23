@@ -8,3 +8,5 @@ export const SHARING_MODULE: DomainModuleDescriptor = {
   roles: ['customer', 'operator', 'reseller'],
   responsibilityAr: 'روابط مشاركة واتساب بمعاينات Open Graph، وتوليد ملفات PDF وبطاقات QR.',
 };
+
+export { buildGuestInviteUrl, buildWhatsAppShareUrl, generateQrDataUrl } from './service';

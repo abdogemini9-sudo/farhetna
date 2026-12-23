@@ -8,3 +8,5 @@ export const ANALYTICS_MODULE: DomainModuleDescriptor = {
   roles: ['customer', 'reseller', 'admin'],
   responsibilityAr: 'تتبع المشاهدات، معدل الاستجابة، وتوزيع الأجهزة مع احترام خصوصية الضيوف.',
 };
+
+export { getInvitationAnalytics, logPublicView, type InvitationAnalytics } from './service';

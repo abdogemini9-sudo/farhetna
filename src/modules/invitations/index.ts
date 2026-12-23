@@ -14,6 +14,7 @@ export { PublicInvitationView } from './PublicInvitationView';
 export {
   createInvitation,
   createInvitationSchema,
+  getInvitationById,
   getPublicInvitationBySlug,
   listActiveTemplates,
   listMyInvitations,

@@ -47,6 +47,12 @@ export interface PublicInvitationPayload {
     name_ar: string;
     theme: TemplateTheme;
   };
+  guest?: {
+    full_name: string;
+    greeting: string | null;
+    guest_group: string;
+    rsvp_status: 'pending' | 'attending' | 'declined';
+  } | null;
 }
 
 export function sanitizeSlug(raw: string): string {
@@ -176,8 +182,21 @@ export async function updateInvitationStatus(
   return { error: error ? error.message : null };
 }
 
+export async function getInvitationById(
+  id: string,
+): Promise<{ data: InvitationRow | null; error: string | null }> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return { data: null, error: 'Supabase غير مُعدّ بعد.' };
+
+  const { data, error } = await supabase.from('invitations').select('*').eq('id', id).maybeSingle();
+
+  if (error) return { data: null, error: error.message };
+  return { data: data ?? null, error: null };
+}
+
 export async function getPublicInvitationBySlug(
   slug: string,
+  guestCode?: string | null,
 ): Promise<{ data: PublicInvitationPayload | null; configured: boolean; error: string | null }> {
   const supabase = getSupabaseClient();
   if (!supabase) {
@@ -187,7 +206,10 @@ export async function getPublicInvitationBySlug(
   const cleanSlug = sanitizeSlug(slug);
   if (!cleanSlug) return { data: null, configured: true, error: null };
 
-  const { data, error } = await supabase.rpc('get_public_invitation', { p_slug: cleanSlug });
+  const { data, error } = await supabase.rpc('get_public_invitation', {
+    p_slug: cleanSlug,
+    p_code: guestCode || null,
+  });
   if (error) return { data: null, configured: true, error: error.message };
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
     return { data: null, configured: true, error: null };
