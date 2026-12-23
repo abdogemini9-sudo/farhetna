@@ -1,7 +1,7 @@
 import { type FormEvent, useState } from 'react';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { BrandLogo, Button, Card, EmptyState, ErrorState } from '@/components/ui';
-import { signInWithEmail, signUpWithEmail, useAuth } from '@/modules/auth';
+import { sendPasswordResetEmail, signInWithEmail, signUpWithEmail, useAuth } from '@/modules/auth';
 
 export const Route = createFileRoute('/login')({
   component: LoginPage,
@@ -10,10 +10,11 @@ export const Route = createFileRoute('/login')({
 function LoginPage() {
   const navigate = useNavigate();
   const { configured, user, refresh } = useAuth();
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
+  const [mode, setMode] = useState<'signin' | 'signup' | 'reset'>('signin');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -21,12 +22,12 @@ function LoginPage() {
   if (user) {
     return (
       <div className="mx-auto max-w-md py-10">
-        <Card title="أنت مسجل الدخول بالفعل">
+        <Card title="أهلاً بك في استوديو فرحتنا">
           <p className="mb-4 text-sm text-stone-600">
             تم تسجيل دخولك بحساب <strong dir="ltr">{user.email}</strong>.
           </p>
-          <Button onClick={() => void navigate({ to: '/studio' })}>
-            الانتقال إلى استوديو التنفيذ ✨
+          <Button className="w-full" onClick={() => void navigate({ to: '/studio' })}>
+            الدخول إلى استوديو التنفيذ ✨
           </Button>
         </Card>
       </div>
@@ -38,6 +39,18 @@ function LoginPage() {
     setSubmitting(true);
     setError(null);
     setNotice(null);
+
+    if (mode === 'reset') {
+      const res = await sendPasswordResetEmail(email);
+      setSubmitting(false);
+      if (!res.ok) {
+        setError(res.error ?? 'تعذر إرسال رابط استعادة كلمة المرور.');
+        return;
+      }
+      setNotice('تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.');
+      setMode('signin');
+      return;
+    }
 
     const res =
       mode === 'signin'
@@ -52,7 +65,7 @@ function LoginPage() {
 
     if (res.needsEmailConfirmation) {
       setSubmitting(false);
-      setNotice('تم إنشاء الحساب! يرجى تأكيد بريدك الإلكتروني ثم تسجيل الدخول.');
+      setNotice('تم إنشاء الحساب! يمكنك تسجيل الدخول الآن.');
       setMode('signin');
       return;
     }
@@ -67,17 +80,21 @@ function LoginPage() {
       <div className="flex flex-col items-center text-center">
         <BrandLogo size="lg" showTagline={false} />
         <h1 className="mt-4 font-serif text-3xl font-bold text-brand-900">
-          {mode === 'signin' ? 'تسجيل الدخول إلى فرحتنا' : 'إنشاء حساب جديد'}
+          {mode === 'signin'
+            ? 'دخول استوديو فرحتنا'
+            : mode === 'signup'
+              ? 'إنشاء حساب جديد'
+              : 'استعادة كلمة المرور'}
         </h1>
         <p className="mt-1 text-sm text-stone-600">
-          صمّم وأدر دعوات مناسباتك السعيدة بكل سهولة وأمان.
+          صمّم ونفّذ دعوات العملاء مع صورة العروسين واستيكر الواتساب من مكان واحد.
         </p>
       </div>
 
       {!configured ? (
         <EmptyState
           title="تسجيل الدخول يتطلب ربط Supabase"
-          description="لم يتم العثور على VITE_SUPABASE_URL و VITE_SUPABASE_ANON_KEY في ملف .env. أضف بيانات مشروع Supabase ثم أعد تشغيل الخادم."
+          description="لم يتم العثور على VITE_SUPABASE_URL و VITE_SUPABASE_ANON_KEY في ملف .env."
         />
       ) : (
         <Card>
@@ -87,6 +104,7 @@ function LoginPage() {
               onClick={() => {
                 setMode('signin');
                 setError(null);
+                setNotice(null);
               }}
               className={`rounded-lg py-2 text-xs font-bold transition-colors ${
                 mode === 'signin' ? 'bg-brand-800 text-ivory-50' : 'text-stone-700'
@@ -99,6 +117,7 @@ function LoginPage() {
               onClick={() => {
                 setMode('signup');
                 setError(null);
+                setNotice(null);
               }}
               className={`rounded-lg py-2 text-xs font-bold transition-colors ${
                 mode === 'signup' ? 'bg-brand-800 text-ivory-50' : 'text-stone-700'
@@ -135,7 +154,7 @@ function LoginPage() {
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="مثال: أحمد محمد"
+                  placeholder="مثال: عبده"
                   className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-brand-800"
                 />
               </div>
@@ -152,31 +171,64 @@ function LoginPage() {
                 dir="ltr"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@example.com"
+                placeholder="abdogemini9@gmail.com"
                 className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-brand-800"
               />
             </div>
 
-            <div>
-              <label htmlFor="auth-pass" className="mb-1 block text-xs font-bold text-stone-700">
-                كلمة المرور
-              </label>
-              <input
-                id="auth-pass"
-                type="password"
-                required
-                minLength={6}
-                dir="ltr"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-brand-800"
-              />
-            </div>
+            {mode !== 'reset' && (
+              <div>
+                <div className="mb-1 flex items-center justify-between">
+                  <label htmlFor="auth-pass" className="block text-xs font-bold text-stone-700">
+                    كلمة المرور
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="text-[11px] font-bold text-brand-800"
+                  >
+                    {showPassword ? 'إخفاء' : 'إظهار 👁️'}
+                  </button>
+                </div>
+                <input
+                  id="auth-pass"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  dir="ltr"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-brand-800"
+                />
+              </div>
+            )}
 
             <Button type="submit" disabled={submitting} className="w-full" size="lg">
-              {submitting ? 'جارٍ التنفيذ...' : mode === 'signin' ? 'دخول' : 'إنشاء الحساب'}
+              {submitting
+                ? 'جارٍ التنفيذ...'
+                : mode === 'signin'
+                  ? 'دخول إلى الاستوديو'
+                  : mode === 'signup'
+                    ? 'إنشاء الحساب والدخول'
+                    : 'إرسال رابط استعادة كلمة المرور'}
             </Button>
+
+            {mode === 'signin' && (
+              <div className="text-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('reset');
+                    setError(null);
+                    setNotice(null);
+                  }}
+                  className="text-xs font-bold text-stone-500 hover:text-brand-800"
+                >
+                  نسيت كلمة المرور؟
+                </button>
+              </div>
+            )}
           </form>
         </Card>
       )}

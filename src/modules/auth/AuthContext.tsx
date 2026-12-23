@@ -33,6 +33,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(res.session);
       setUser(res.user);
       setProfile(res.profile);
+    } catch {
+      // Keep current state safely and stop spinner
     } finally {
       setLoading(false);
     }
@@ -42,18 +44,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!supabase) return;
     let active = true;
 
-    void fetchSessionAndProfile().then((res) => {
-      if (!active) return;
-      setSession(res.session);
-      setUser(res.user);
-      setProfile(res.profile);
-      setLoading(false);
-    });
+    void fetchSessionAndProfile()
+      .then((res) => {
+        if (!active) return;
+        setSession(res.session);
+        setUser(res.user);
+        setProfile(res.profile);
+      })
+      .catch(() => {
+        // Prevent infinite loading spinner on transient network errors
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
 
     const { data: sub } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       if (!active) return;
       setSession(nextSession);
       setUser(nextSession?.user ?? null);
+      setLoading(false);
       if (nextSession?.user) {
         void supabase
           .from('profiles')

@@ -12,11 +12,13 @@ export const AUTH_MODULE: DomainModuleDescriptor = {
 export { AuthProvider, useAuth } from './AuthContext';
 export {
   fetchSessionAndProfile,
+  sendPasswordResetEmail,
   signInSchema,
   signInWithEmail,
   signOut,
   signUpSchema,
   signUpWithEmail,
+  updateMyPassword,
   type AuthActionResult,
   type SignInInput,
   type SignUpInput,

@@ -104,6 +104,32 @@ export async function signOut(): Promise<void> {
   await supabase.auth.signOut();
 }
 
+export async function sendPasswordResetEmail(email: string): Promise<AuthActionResult> {
+  const clean = email.trim();
+  if (!clean || !clean.includes('@')) {
+    return { ok: false, error: 'يرجى كتابة بريد إلكتروني صحيح أولاً.' };
+  }
+  const supabase = getSupabaseClient();
+  if (!supabase) return { ok: false, error: NOT_CONFIGURED_MSG };
+
+  const redirectTo = typeof window !== 'undefined' ? `${window.location.origin}/login` : undefined;
+  const { error } = await supabase.auth.resetPasswordForEmail(clean, { redirectTo });
+  if (error) return { ok: false, error: translateAuthError(error.message) };
+  return { ok: true };
+}
+
+export async function updateMyPassword(newPassword: string): Promise<AuthActionResult> {
+  if (newPassword.length < 6) {
+    return { ok: false, error: 'كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل.' };
+  }
+  const supabase = getSupabaseClient();
+  if (!supabase) return { ok: false, error: NOT_CONFIGURED_MSG };
+
+  const { error } = await supabase.auth.updateUser({ password: newPassword });
+  if (error) return { ok: false, error: translateAuthError(error.message) };
+  return { ok: true };
+}
+
 export async function fetchSessionAndProfile(): Promise<{
   session: Session | null;
   user: User | null;
