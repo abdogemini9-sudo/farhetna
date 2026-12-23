@@ -1,0 +1,201 @@
+import { z } from 'zod';
+import {
+  getSupabaseClient,
+  type Database,
+  type EventCategoryKey,
+  type InvitationStatus,
+  type Json,
+} from '@/lib/supabase';
+
+export type TemplateRow = Database['public']['Tables']['templates']['Row'];
+export type InvitationRow = Database['public']['Tables']['invitations']['Row'];
+
+export interface TemplateTheme {
+  bg?: string;
+  surface?: string;
+  fg?: string;
+  accent?: string;
+  headingFont?: string;
+}
+
+export interface InvitationContent {
+  groomName?: string;
+  brideName?: string;
+  groomParents?: string;
+  brideParents?: string;
+  subtitle?: string;
+  message?: string;
+  closingText?: string;
+  envelopeEnabled?: boolean;
+}
+
+export interface PublicInvitationPayload {
+  slug: string;
+  status: InvitationStatus;
+  content: InvitationContent;
+  published_at: string | null;
+  event: {
+    category: EventCategoryKey;
+    title: string;
+    starts_at: string | null;
+    venue_name: string | null;
+    venue_address: string | null;
+    map_url: string | null;
+  };
+  template: {
+    key: string;
+    name_ar: string;
+    theme: TemplateTheme;
+  };
+}
+
+export function sanitizeSlug(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .replace(/-{2,}/g, '-')
+    .slice(0, 64);
+}
+
+export const createInvitationSchema = z.object({
+  eventId: z.string().uuid('يرجى اختيار مناسبة صالحة'),
+  slug: z
+    .string()
+    .transform(sanitizeSlug)
+    .refine(
+      (v) => /^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$/.test(v),
+      'الرابط يجب أن يحتوي على 3 أحرف إنجليزية أو أرقام على الأقل (مثال: ahmed-hasnaa)',
+    ),
+  templateKey: z.string().trim().min(1, 'يرجى اختيار قالب للدعوة'),
+  groomName: z.string().trim().max(60).optional().or(z.literal('')),
+  brideName: z.string().trim().max(60).optional().or(z.literal('')),
+  groomParents: z.string().trim().max(120).optional().or(z.literal('')),
+  brideParents: z.string().trim().max(120).optional().or(z.literal('')),
+  message: z.string().trim().max(600).optional().or(z.literal('')),
+  closingText: z.string().trim().max(240).optional().or(z.literal('')),
+  envelopeEnabled: z.boolean().default(true),
+});
+
+export type CreateInvitationInput = z.infer<typeof createInvitationSchema>;
+
+export async function listActiveTemplates(): Promise<{
+  data: TemplateRow[];
+  error: string | null;
+}> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return { data: [], error: 'Supabase غير مُعدّ بعد.' };
+
+  const { data, error } = await supabase
+    .from('templates')
+    .select('*')
+    .eq('active', true)
+    .order('sort_order', { ascending: true });
+
+  if (error) return { data: [], error: error.message };
+  return { data: data ?? [], error: null };
+}
+
+export async function listMyInvitations(): Promise<{
+  data: InvitationRow[];
+  error: string | null;
+}> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return { data: [], error: 'Supabase غير مُعدّ بعد.' };
+
+  const { data, error } = await supabase
+    .from('invitations')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) return { data: [], error: error.message };
+  return { data: data ?? [], error: null };
+}
+
+export async function createInvitation(
+  ownerId: string,
+  input: CreateInvitationInput,
+): Promise<{ data: InvitationRow | null; error: string | null }> {
+  const parsed = createInvitationSchema.safeParse(input);
+  if (!parsed.success) {
+    return { data: null, error: parsed.error.issues[0]?.message ?? 'بيانات الدعوة غير صالحة' };
+  }
+
+  const supabase = getSupabaseClient();
+  if (!supabase) return { data: null, error: 'Supabase غير مُعدّ بعد.' };
+
+  const content: Record<string, Json> = {
+    groomName: parsed.data.groomName || '',
+    brideName: parsed.data.brideName || '',
+    groomParents: parsed.data.groomParents || '',
+    brideParents: parsed.data.brideParents || '',
+    message: parsed.data.message || '',
+    closingText: parsed.data.closingText || 'حضوركم هو أجمل هدية لنا!',
+    envelopeEnabled: parsed.data.envelopeEnabled,
+  };
+
+  const { data, error } = await supabase
+    .from('invitations')
+    .insert({
+      event_id: parsed.data.eventId,
+      owner_id: ownerId,
+      slug: parsed.data.slug,
+      template_key: parsed.data.templateKey,
+      status: 'draft',
+      content,
+    })
+    .select('*')
+    .single();
+
+  if (error) {
+    return {
+      data: null,
+      error: error.code === '23505' ? 'هذا الرابط مستخدم بالفعل، اختر رابطاً آخر.' : error.message,
+    };
+  }
+
+  return { data, error: null };
+}
+
+export async function updateInvitationStatus(
+  id: string,
+  status: InvitationStatus,
+): Promise<{ error: string | null }> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return { error: 'Supabase غير مُعدّ بعد.' };
+
+  const { error } = await supabase
+    .from('invitations')
+    .update({
+      status,
+      published_at: status === 'published' ? new Date().toISOString() : null,
+    })
+    .eq('id', id);
+
+  return { error: error ? error.message : null };
+}
+
+export async function getPublicInvitationBySlug(
+  slug: string,
+): Promise<{ data: PublicInvitationPayload | null; configured: boolean; error: string | null }> {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    return { data: null, configured: false, error: null };
+  }
+
+  const cleanSlug = sanitizeSlug(slug);
+  if (!cleanSlug) return { data: null, configured: true, error: null };
+
+  const { data, error } = await supabase.rpc('get_public_invitation', { p_slug: cleanSlug });
+  if (error) return { data: null, configured: true, error: error.message };
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    return { data: null, configured: true, error: null };
+  }
+
+  return {
+    data: data as unknown as PublicInvitationPayload,
+    configured: true,
+    error: null,
+  };
+}

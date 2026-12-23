@@ -1,8 +1,7 @@
 /**
- * FARHETNA — Typed PostgreSQL / Supabase Database Contract (Phase 0)
+ * FARHETNA — Typed PostgreSQL / Supabase Database Contract (Phase 1)
  *
- * Replace or regenerate this file with `supabase gen types typescript`
- * once Phase 1 SQL migrations are applied to the target Supabase project.
+ * Mirrors `supabase/migrations/0001_phase1_core_schema.sql`.
  */
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
@@ -43,6 +42,37 @@ export interface Database {
         };
         Relationships: [];
       };
+      templates: {
+        Row: {
+          key: string;
+          name_ar: string;
+          name_en: string;
+          description_ar: string;
+          theme: Json;
+          active: boolean;
+          sort_order: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          key: string;
+          name_ar: string;
+          name_en: string;
+          description_ar: string;
+          theme?: Json;
+          active?: boolean;
+          sort_order?: number;
+        };
+        Update: {
+          name_ar?: string;
+          name_en?: string;
+          description_ar?: string;
+          theme?: Json;
+          active?: boolean;
+          sort_order?: number;
+        };
+        Relationships: [];
+      };
       events: {
         Row: {
           id: string;
@@ -52,6 +82,7 @@ export interface Database {
           starts_at: string | null;
           venue_name: string | null;
           venue_address: string | null;
+          map_url: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -62,6 +93,7 @@ export interface Database {
           starts_at?: string | null;
           venue_name?: string | null;
           venue_address?: string | null;
+          map_url?: string | null;
         };
         Update: {
           category?: EventCategoryKey;
@@ -69,6 +101,7 @@ export interface Database {
           starts_at?: string | null;
           venue_name?: string | null;
           venue_address?: string | null;
+          map_url?: string | null;
         };
         Relationships: [];
       };
@@ -81,6 +114,7 @@ export interface Database {
           template_key: string;
           status: InvitationStatus;
           content: Json;
+          published_at: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -91,48 +125,25 @@ export interface Database {
           template_key: string;
           status?: InvitationStatus;
           content?: Json;
+          published_at?: string | null;
         };
         Update: {
           slug?: string;
           template_key?: string;
           status?: InvitationStatus;
           content?: Json;
-        };
-        Relationships: [];
-      };
-      guests: {
-        Row: {
-          id: string;
-          invitation_id: string;
-          full_name: string;
-          phone: string | null;
-          guest_group: string | null;
-          invite_code: string;
-          rsvp_status: RsvpStatus;
-          party_size: number;
-          created_at: string;
-        };
-        Insert: {
-          invitation_id: string;
-          full_name: string;
-          phone?: string | null;
-          guest_group?: string | null;
-          invite_code: string;
-          rsvp_status?: RsvpStatus;
-          party_size?: number;
-        };
-        Update: {
-          full_name?: string;
-          phone?: string | null;
-          guest_group?: string | null;
-          rsvp_status?: RsvpStatus;
-          party_size?: number;
+          published_at?: string | null;
         };
         Relationships: [];
       };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      get_public_invitation: {
+        Args: { p_slug: string };
+        Returns: Json | null;
+      };
+    };
     Enums: {
       app_role: AppRole;
       event_category_key: EventCategoryKey;

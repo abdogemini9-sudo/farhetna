@@ -9,3 +9,13 @@ export const EVENTS_MODULE: DomainModuleDescriptor = {
   responsibilityAr:
     'إدارة بيانات المناسبات (زفاف، خطوبة، كتب كتاب، عيد ميلاد، تخرج) والمواقع والمواعيد.',
 };
+
+export {
+  createEvent,
+  createEventSchema,
+  deleteEvent,
+  EVENT_CATEGORY_LABELS,
+  listMyEvents,
+  type CreateEventInput,
+  type EventRow,
+} from './service';

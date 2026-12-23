@@ -5,10 +5,12 @@ import {
   Outlet,
   Scripts,
   createRootRoute,
+  useRouterState,
   type ErrorComponentProps,
 } from '@tanstack/react-router';
 import { AppShell } from '@/components/layout/AppShell';
 import { Button, ErrorState } from '@/components/ui';
+import { AuthProvider } from '@/modules/auth';
 import appCss from '@/styles/app.css?url';
 
 export const Route = createRootRoute({
@@ -19,8 +21,7 @@ export const Route = createRootRoute({
       { title: 'فرحتنا | FARHETNA — منصة الدعوات الرقمية المصرية' },
       {
         name: 'description',
-        content:
-          'منصة فرحتنا (FARHETNA) — الأساس الهندسي لمنصة SaaS مصرية لإنشاء وإدارة الدعوات الرقمية.',
+        content: 'منصة فرحتنا (FARHETNA) — منصة SaaS مصرية لإنشاء وإدارة الدعوات الرقمية.',
       },
     ],
     links: [
@@ -53,11 +54,20 @@ function RootDocument({ children }: { children: ReactNode }) {
 }
 
 function RootLayout() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isPublicInvitation = pathname.startsWith('/i/');
+
   return (
     <RootDocument>
-      <AppShell>
-        <Outlet />
-      </AppShell>
+      <AuthProvider>
+        {isPublicInvitation ? (
+          <Outlet />
+        ) : (
+          <AppShell>
+            <Outlet />
+          </AppShell>
+        )}
+      </AuthProvider>
     </RootDocument>
   );
 }
@@ -65,13 +75,15 @@ function RootLayout() {
 function RootErrorBoundary({ error, reset }: ErrorComponentProps) {
   return (
     <RootDocument>
-      <AppShell>
-        <ErrorState
-          title="تعذر عرض هذه الصفحة"
-          message={error instanceof Error ? error.message : 'حدث خطأ غير متوقع أثناء التشغيل.'}
-          onRetry={reset}
-        />
-      </AppShell>
+      <AuthProvider>
+        <AppShell>
+          <ErrorState
+            title="تعذر عرض هذه الصفحة"
+            message={error instanceof Error ? error.message : 'حدث خطأ غير متوقع أثناء التشغيل.'}
+            onRetry={reset}
+          />
+        </AppShell>
+      </AuthProvider>
     </RootDocument>
   );
 }
@@ -81,9 +93,7 @@ function RootNotFound() {
     <div className="mx-auto max-w-lg py-16 text-center">
       <p className="font-serif text-5xl font-bold text-brand-800">404</p>
       <h1 className="mt-3 text-xl font-extrabold text-brand-900">الصفحة غير موجودة</h1>
-      <p className="mt-2 text-sm text-stone-600">
-        المسار الذي طلبته غير متاح حالياً ضمن المرحلة التأسيسية (Phase 0).
-      </p>
+      <p className="mt-2 text-sm text-stone-600">المسار الذي طلبته غير موجود أو تم نقله.</p>
       <div className="mt-6">
         <Link to="/">
           <Button>العودة إلى الرئيسية</Button>

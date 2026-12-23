@@ -8,3 +8,17 @@ export const AUTH_MODULE: DomainModuleDescriptor = {
   roles: ['customer', 'operator', 'reseller', 'admin'],
   responsibilityAr: 'تسجيل الدخول، إنشاء الحسابات، جلسات Supabase Auth، وتحديد الأدوار عبر RBAC.',
 };
+
+export { AuthProvider, useAuth } from './AuthContext';
+export {
+  fetchSessionAndProfile,
+  signInSchema,
+  signInWithEmail,
+  signOut,
+  signUpSchema,
+  signUpWithEmail,
+  type AuthActionResult,
+  type SignInInput,
+  type SignUpInput,
+  type UserProfile,
+} from './service';

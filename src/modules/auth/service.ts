@@ -1,0 +1,111 @@
+import type { Session, User } from '@supabase/supabase-js';
+import { z } from 'zod';
+import { getSupabaseClient, type Database } from '@/lib/supabase';
+
+export type UserProfile = Database['public']['Tables']['profiles']['Row'];
+
+export const signInSchema = z.object({
+  email: z.string().trim().email('يرجى إدخال بريد إلكتروني صحيح'),
+  password: z.string().min(6, 'كلمة المرور يجب أن تكون 6 أحرف على الأقل'),
+});
+
+export const signUpSchema = signInSchema.extend({
+  fullName: z.string().trim().min(2, 'الاسم يجب أن يكون حرفين على الأقل').max(80, 'الاسم طويل جداً'),
+});
+
+export type SignInInput = z.infer<typeof signInSchema>;
+export type SignUpInput = z.infer<typeof signUpSchema>;
+
+export interface AuthActionResult {
+  ok: boolean;
+  error?: string;
+  needsEmailConfirmation?: boolean;
+}
+
+const NOT_CONFIGURED_MSG =
+  'لم يتم ربط مشروع Supabase بعد. أضف VITE_SUPABASE_URL و VITE_SUPABASE_ANON_KEY في ملف .env أولاً.';
+
+export async function signInWithEmail(input: SignInInput): Promise<AuthActionResult> {
+  const parsed = signInSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? 'بيانات الدخول غير صالحة' };
+  }
+
+  const supabase = getSupabaseClient();
+  if (!supabase) return { ok: false, error: NOT_CONFIGURED_MSG };
+
+  const { error } = await supabase.auth.signInWithPassword({
+    email: parsed.data.email,
+    password: parsed.data.password,
+  });
+
+  if (error) {
+    return {
+      ok: false,
+      error:
+        error.message === 'Invalid login credentials'
+          ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة'
+          : error.message,
+    };
+  }
+
+  return { ok: true };
+}
+
+export async function signUpWithEmail(input: SignUpInput): Promise<AuthActionResult> {
+  const parsed = signUpSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? 'بيانات التسجيل غير صالحة' };
+  }
+
+  const supabase = getSupabaseClient();
+  if (!supabase) return { ok: false, error: NOT_CONFIGURED_MSG };
+
+  const { data, error } = await supabase.auth.signUp({
+    email: parsed.data.email,
+    password: parsed.data.password,
+    options: {
+      data: {
+        full_name: parsed.data.fullName,
+      },
+    },
+  });
+
+  if (error) {
+    return { ok: false, error: error.message };
+  }
+
+  return {
+    ok: true,
+    needsEmailConfirmation: !data.session,
+  };
+}
+
+export async function signOut(): Promise<void> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return;
+  await supabase.auth.signOut();
+}
+
+export async function fetchSessionAndProfile(): Promise<{
+  session: Session | null;
+  user: User | null;
+  profile: UserProfile | null;
+}> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return { session: null, user: null, profile: null };
+
+  const { data: sessionData } = await supabase.auth.getSession();
+  const session = sessionData.session;
+  const user = session?.user ?? null;
+
+  if (!user) return { session: null, user: null, profile: null };
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  return { session, user, profile: profile ?? null };
+}
