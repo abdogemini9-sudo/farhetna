@@ -18,7 +18,6 @@ function VelvetRosesFoot({ accent, gold }: { accent: string; gold: string }) {
   return (
     <div className="pointer-events-none relative mx-auto -mb-2 mt-5 flex w-full max-w-xs flex-col items-center">
       <svg viewBox="0 0 320 68" className="w-full" fill="none" aria-hidden="true">
-        {/* Soft velvet swag drapery */}
         <path d="M12 10 Q160 56 308 10 Q160 36 12 10 Z" fill={accent} opacity="0.88" />
         <path
           d="M24 14 Q160 48 296 14"
@@ -27,7 +26,6 @@ function VelvetRosesFoot({ accent, gold }: { accent: string; gold: string }) {
           strokeOpacity="0.65"
           fill="none"
         />
-        {/* Olive / gold foliage sprigs */}
         <ellipse
           cx="114"
           cy="36"
@@ -46,12 +44,10 @@ function VelvetRosesFoot({ accent, gold }: { accent: string; gold: string }) {
           fill="#8c7a5b"
           opacity="0.65"
         />
-        {/* Ivory garden roses */}
         <circle cx="136" cy="38" r="13" fill="#FFF7EB" stroke={gold} strokeWidth="0.9" />
         <circle cx="136" cy="38" r="6" fill="#F2E2CC" />
         <circle cx="184" cy="38" r="13" fill="#FFF7EB" stroke={gold} strokeWidth="0.9" />
         <circle cx="184" cy="38" r="6" fill="#F2E2CC" />
-        {/* Center deep burgundy velvet rose */}
         <circle cx="160" cy="36" r="16" fill={accent} stroke={gold} strokeWidth="1.2" />
         <circle cx="160" cy="36" r="9.5" fill="#6b1d24" />
         <circle cx="160" cy="36" r="4" fill={gold} opacity="0.9" />
@@ -71,7 +67,6 @@ function WineEnvelopeArtwork({ accent, gold }: { accent: string; gold: string })
       fill="none"
       aria-hidden="true"
     >
-      {/* Subtle ivory silk glove silhouette accents left & right */}
       <path
         d="M18 128 C28 106, 46 98, 64 106 L58 148 C40 152, 22 146, 18 128 Z"
         fill="#FFF7EB"
@@ -82,7 +77,6 @@ function WineEnvelopeArtwork({ accent, gold }: { accent: string; gold: string })
         fill="#FFF7EB"
         opacity="0.92"
       />
-      {/* Wine-red envelope body */}
       <rect
         x="42"
         y="34"
@@ -94,7 +88,6 @@ function WineEnvelopeArtwork({ accent, gold }: { accent: string; gold: string })
         strokeOpacity="0.55"
         strokeWidth="1.4"
       />
-      {/* Flap */}
       <path
         d="M44 38 L140 106 L236 38"
         stroke={gold}
@@ -107,13 +100,53 @@ function WineEnvelopeArtwork({ accent, gold }: { accent: string; gold: string })
         stroke="rgba(255,247,235,0.22)"
         strokeWidth="1.1"
       />
-      {/* Gold double-heart wax seal */}
       <circle cx="140" cy="102" r="22" fill={gold} />
       <circle cx="140" cy="102" r="18" stroke="#FFF7EB" strokeOpacity="0.6" strokeWidth="1" />
       <text x="140" y="108" textAnchor="middle" fill={accent} fontSize="14" fontWeight="bold">
         ♥♥
       </text>
     </svg>
+  );
+}
+
+/**
+ * Isolated 1-second countdown component so ticking never re-renders forms or inputs.
+ */
+function IsolatedCountdown({ dateStr, en }: { dateStr: string; en: boolean }) {
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const target = useMemo(() => new Date(dateStr).getTime(), [dateStr]);
+  if (!Number.isFinite(target) || target <= now) return null;
+
+  const diff = target - now;
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const minutes = Math.floor((diff % 3600000) / 60000);
+  const seconds = Math.floor((diff % 60000) / 1000);
+
+  return (
+    <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-xs font-bold">
+      <span>
+        <strong className="text-lg">{days}</strong> {en ? 'Days' : 'يوم'}
+      </span>
+      <span>•</span>
+      <span>
+        <strong className="text-lg">{hours}</strong> {en ? 'Hrs' : 'ساعة'}
+      </span>
+      <span>•</span>
+      <span>
+        <strong className="text-lg">{minutes}</strong> {en ? 'Min' : 'دقيقة'}
+      </span>
+      <span>•</span>
+      <span>
+        <strong className="text-lg">{seconds}</strong> {en ? 'Sec' : 'ثانية'}
+      </span>
+    </div>
   );
 }
 
@@ -133,7 +166,7 @@ function MiniHeartCalendar({
     const month = d.getMonth();
     const day = d.getDate();
     const firstJs = new Date(year, month, 1).getDay();
-    const offset = en ? (firstJs + 6) % 7 : (firstJs + 1) % 7; // Mon-first EN, Sat-first AR-EG
+    const offset = en ? (firstJs + 6) % 7 : (firstJs + 1) % 7;
     const total = new Date(year, month + 1, 0).getDate();
     const cells: (number | null)[] = [];
     for (let i = 0; i < offset; i++) cells.push(null);
@@ -188,6 +221,87 @@ function MiniHeartCalendar({
   );
 }
 
+/**
+ * Top-level stable InvitationSheet component so React NEVER unmounts inputs on re-render.
+ */
+function InvitationSheet({
+  children,
+  layoutStyle,
+  accent,
+  gold,
+  surface,
+  fg,
+  solid = false,
+}: {
+  children: ReactNode;
+  layoutStyle: 'arched-velvet' | 'solid-cards' | 'arched-minimal' | 'ornate-frame';
+  accent: string;
+  gold: string;
+  surface: string;
+  fg: string;
+  solid?: boolean;
+}) {
+  if (layoutStyle === 'arched-velvet') {
+    return (
+      <section
+        className="relative overflow-hidden rounded-t-[160px] rounded-b-3xl border px-6 pb-4 pt-12 text-center shadow-2xl sm:px-10"
+        style={{
+          backgroundColor: surface,
+          color: fg,
+          borderColor: `${gold}80`,
+        }}
+      >
+        <div
+          className="pointer-events-none absolute inset-2.5 rounded-t-[150px] rounded-b-2xl border"
+          style={{ borderColor: `${accent}30` }}
+        />
+        <div className="relative z-10">{children}</div>
+        <VelvetRosesFoot accent={accent} gold={gold} />
+      </section>
+    );
+  }
+
+  if (layoutStyle === 'arched-minimal') {
+    return (
+      <section
+        className="relative rounded-t-[130px] rounded-b-3xl border px-6 py-10 text-center shadow-sm sm:px-10"
+        style={{ backgroundColor: surface, color: fg, borderColor: `${accent}30` }}
+      >
+        {children}
+      </section>
+    );
+  }
+
+  if (layoutStyle === 'ornate-frame') {
+    return (
+      <section
+        className="relative rounded-2xl border-2 px-6 py-9 text-center shadow-sm sm:px-10"
+        style={{
+          backgroundColor: surface,
+          color: fg,
+          borderColor: gold,
+          boxShadow: `inset 0 0 0 6px ${surface}, inset 0 0 0 7px ${gold}88`,
+        }}
+      >
+        {children}
+      </section>
+    );
+  }
+
+  return (
+    <section
+      className="rounded-3xl border px-6 py-9 text-center shadow-md sm:px-10"
+      style={
+        solid
+          ? { backgroundColor: accent, color: '#FFF7EB', borderColor: `${gold}40` }
+          : { backgroundColor: surface, color: fg, borderColor: `${accent}26` }
+      }
+    >
+      {children}
+    </section>
+  );
+}
+
 export function PublicInvitationView({ invitation, guestCode, demoMode = false }: Props) {
   const { content, event, template, guest } = invitation;
   const en = content.lang === 'en';
@@ -196,7 +310,6 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
   const layoutStyle = template.theme.layoutStyle ?? 'solid-cards';
   const isArchedVelvet = layoutStyle === 'arched-velvet';
   const isArchedMinimal = layoutStyle === 'arched-minimal';
-  const isOrnateFrame = layoutStyle === 'ornate-frame';
 
   const accent = template.theme.accent ?? '#511419';
   const gold = template.theme.gold ?? '#C89F5C';
@@ -210,7 +323,6 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
   const headingFont = en ? "'Cormorant Garamond', Georgia, serif" : "'Aref Ruqaa', 'Amiri', serif";
 
   const [opened, setOpened] = useState(content.envelopeEnabled === false);
-  const [now, setNow] = useState(Date.now());
   const [rsvpName, setRsvpName] = useState(guest?.full_name ?? '');
   const [attending, setAttending] = useState(true);
   const [partySize, setPartySize] = useState(1);
@@ -218,7 +330,6 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
   const [sendingRsvp, setSendingRsvp] = useState(false);
   const [rsvpNotice, setRsvpNotice] = useState<{ ok: boolean; text: string } | null>(null);
 
-  // Local guestbook wall state for demo & interactive experience
   const [wishName, setWishName] = useState(guest?.full_name ?? '');
   const [wishText, setWishText] = useState('');
   const [wishes, setWishes] = useState<{ id: string; name: string; text: string }[]>([
@@ -230,25 +341,6 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
         : 'بارك الله لكما وبارك عليكما وجمع بينكما في خير ❤️ ألف مليون مبروك!',
     },
   ]);
-
-  useEffect(() => {
-    if (!event.starts_at) return;
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, [event.starts_at]);
-
-  const countdown = useMemo(() => {
-    if (!event.starts_at) return null;
-    const t = new Date(event.starts_at).getTime();
-    if (!Number.isFinite(t) || t <= now) return null;
-    const diff = t - now;
-    return {
-      days: Math.floor(diff / 86400000),
-      hours: Math.floor((diff % 86400000) / 3600000),
-      minutes: Math.floor((diff % 3600000) / 60000),
-      seconds: Math.floor((diff % 60000) / 1000),
-    };
-  }, [event.starts_at, now]);
 
   const displayGroom = namesEn ? content.groomNameEn || content.groomName : content.groomName;
   const displayBride = namesEn ? content.brideNameEn || content.brideName : content.brideName;
@@ -319,68 +411,7 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
     setWishText('');
   }
 
-  // Reusable Sheet wrapper matching Minimalism V3 Arched Parchment vs Solid/Ornate Cards
-  const Sheet = ({ children, solid = false }: { children: ReactNode; solid?: boolean }) => {
-    if (isArchedVelvet) {
-      return (
-        <section
-          className="relative overflow-hidden rounded-t-[160px] rounded-b-3xl border px-6 pb-4 pt-12 text-center shadow-2xl sm:px-10"
-          style={{
-            backgroundColor: surface,
-            color: fg,
-            borderColor: `${gold}80`,
-          }}
-        >
-          <div
-            className="pointer-events-none absolute inset-2.5 rounded-t-[150px] rounded-b-2xl border"
-            style={{ borderColor: `${accent}30` }}
-          />
-          <div className="relative z-10">{children}</div>
-          <VelvetRosesFoot accent={accent} gold={gold} />
-        </section>
-      );
-    }
-
-    if (isArchedMinimal) {
-      return (
-        <section
-          className="relative rounded-t-[130px] rounded-b-3xl border px-6 py-10 text-center shadow-sm sm:px-10"
-          style={{ backgroundColor: surface, color: fg, borderColor: `${accent}30` }}
-        >
-          {children}
-        </section>
-      );
-    }
-
-    if (isOrnateFrame) {
-      return (
-        <section
-          className="relative rounded-2xl border-2 px-6 py-9 text-center shadow-sm sm:px-10"
-          style={{
-            backgroundColor: surface,
-            color: fg,
-            borderColor: gold,
-            boxShadow: `inset 0 0 0 6px ${surface}, inset 0 0 0 7px ${gold}88`,
-          }}
-        >
-          {children}
-        </section>
-      );
-    }
-
-    return (
-      <section
-        className="rounded-3xl border px-6 py-9 text-center shadow-md sm:px-10"
-        style={
-          solid
-            ? { backgroundColor: accent, color: '#FFF7EB', borderColor: `${gold}40` }
-            : { backgroundColor: surface, color: fg, borderColor: `${accent}26` }
-        }
-      >
-        {children}
-      </section>
-    );
-  };
+  const sheetProps = { layoutStyle, accent, gold, surface, fg };
 
   return (
     <div
@@ -460,7 +491,7 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
       {/* Main Stacked Arched / Editorial Sheets */}
       <main className="mx-auto max-w-lg space-y-7">
         {/* Sheet 1: Hero & Couple */}
-        <Sheet>
+        <InvitationSheet {...sheetProps}>
           <p
             className="text-xs font-extrabold tracking-[0.18em] uppercase"
             style={{ color: accent }}
@@ -514,11 +545,11 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
               {formattedDate}
             </p>
           )}
-        </Sheet>
+        </InvitationSheet>
 
         {/* Sheet 2: Families & Announcement */}
         {(content.groomParents || content.brideParents || content.message) && (
-          <Sheet solid>
+          <InvitationSheet {...sheetProps} solid>
             <h2 className="text-2xl font-bold" style={{ fontFamily: headingFont }}>
               {en ? 'Ceremony Announcement' : 'إعلان الزفاف'}
             </h2>
@@ -553,43 +584,23 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
                 {content.message}
               </p>
             )}
-          </Sheet>
+          </InvitationSheet>
         )}
 
         {/* Sheet 3: Countdown & Monthly Heart Calendar */}
         {event.starts_at && (
-          <Sheet solid>
+          <InvitationSheet {...sheetProps} solid>
             <h2 className="text-2xl font-bold" style={{ fontFamily: headingFont }}>
               {en ? 'The Big Day' : 'موعد الحفل'}
             </h2>
-
-            {countdown && (
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-xs font-bold">
-                <span>
-                  <strong className="text-lg">{countdown.days}</strong> {en ? 'Days' : 'يوم'}
-                </span>
-                <span>•</span>
-                <span>
-                  <strong className="text-lg">{countdown.hours}</strong> {en ? 'Hrs' : 'ساعة'}
-                </span>
-                <span>•</span>
-                <span>
-                  <strong className="text-lg">{countdown.minutes}</strong> {en ? 'Min' : 'دقيقة'}
-                </span>
-                <span>•</span>
-                <span>
-                  <strong className="text-lg">{countdown.seconds}</strong> {en ? 'Sec' : 'ثانية'}
-                </span>
-              </div>
-            )}
-
+            <IsolatedCountdown dateStr={event.starts_at} en={en} />
             <MiniHeartCalendar dateStr={event.starts_at} accent={accent} en={en} />
-          </Sheet>
+          </InvitationSheet>
         )}
 
         {/* Sheet 4: Venue & Google Map */}
         {(event.venue_name || event.venue_address) && (
-          <Sheet>
+          <InvitationSheet {...sheetProps}>
             <h2 className="text-2xl font-bold" style={{ color: accent, fontFamily: headingFont }}>
               {en ? 'Wedding Venue' : 'مكان الحفل'}
             </h2>
@@ -629,11 +640,11 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
                 </a>
               </div>
             )}
-          </Sheet>
+          </InvitationSheet>
         )}
 
         {/* Sheet 5: RSVP */}
-        <Sheet>
+        <InvitationSheet {...sheetProps}>
           <h2 className="text-2xl font-bold" style={{ color: accent, fontFamily: headingFont }}>
             {en ? 'Confirm Attendance' : 'تأكيد الحضور'}
           </h2>
@@ -651,7 +662,7 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
               value={rsvpName}
               onChange={(e) => setRsvpName(e.target.value)}
               placeholder={en ? 'Your full name' : 'الاسم الكامل'}
-              className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900"
+              className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base text-stone-900 sm:text-sm"
             />
             <div className="grid grid-cols-2 gap-2">
               <button
@@ -687,7 +698,7 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
                 value={partySize}
                 onChange={(e) => setPartySize(Number(e.target.value || 1))}
                 aria-label={en ? 'Number of guests' : 'عدد الحضور'}
-                className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm text-stone-900"
+                className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-base text-stone-900 sm:text-sm"
               />
             )}
             <textarea
@@ -695,7 +706,7 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
               value={rsvpMessage}
               onChange={(e) => setRsvpMessage(e.target.value)}
               placeholder={en ? 'Message to the couple (optional)' : 'رسالة للعروسين (اختياري)'}
-              className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm text-stone-900"
+              className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-base text-stone-900 sm:text-sm"
             />
             <button
               type="submit"
@@ -722,10 +733,10 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
               </p>
             )}
           </form>
-        </Sheet>
+        </InvitationSheet>
 
         {/* Sheet 6: Guestbook Wishes */}
-        <Sheet>
+        <InvitationSheet {...sheetProps}>
           <h2 className="text-2xl font-bold" style={{ color: accent, fontFamily: headingFont }}>
             {en ? 'Guestbook' : 'دفتر التهاني'}
           </h2>
@@ -736,7 +747,7 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
               value={wishName}
               onChange={(e) => setWishName(e.target.value)}
               placeholder={en ? 'Your name *' : 'اسمك *'}
-              className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm text-stone-900"
+              className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-base text-stone-900 sm:text-sm"
             />
             <textarea
               rows={2}
@@ -744,7 +755,7 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
               value={wishText}
               onChange={(e) => setWishText(e.target.value)}
               placeholder={en ? 'Write your wishes...' : 'اكتب تهنئتك للعروسين...'}
-              className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm text-stone-900"
+              className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-base text-stone-900 sm:text-sm"
             />
             <button
               type="submit"
@@ -767,7 +778,7 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
               </div>
             ))}
           </div>
-        </Sheet>
+        </InvitationSheet>
 
         {/* Footer */}
         <footer className="pb-6 pt-2 text-center text-xs opacity-75">

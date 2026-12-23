@@ -26,10 +26,26 @@
     background-color: var(--color-ivory-50);
     color: #241618;
     -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
   }
 
   body {
     margin: 0;
     min-height: 100vh;
+    overflow-x: clip;
+  }
+
+  input,
+  select,
+  textarea {
+    scroll-margin-top: 96px;
+  }
+
+  @media (max-width: 768px) {
+    input:not([type='checkbox']):not([type='radio']):not([type='file']),
+    select,
+    textarea {
+      font-size: 16px;
+    }
   }
 }

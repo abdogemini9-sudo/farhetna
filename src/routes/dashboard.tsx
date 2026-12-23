@@ -15,6 +15,7 @@ import {
   listActiveTemplates,
   listMyInvitations,
   sanitizeSlug,
+  sanitizeSlugInput,
   updateInvitationStatus,
   updateInvitationTemplate,
   type InvitationRow,
@@ -68,14 +69,14 @@ function DashboardPage() {
     setEvents(evRes.data);
     setInvitations(invRes.data);
     setTemplates(tplRes.data);
-    if (evRes.data[0] && !selectedEventId) {
-      setSelectedEventId(evRes.data[0].id);
+    if (evRes.data[0]) {
+      setSelectedEventId((prev) => prev || evRes.data[0]!.id);
     }
     if (tplRes.data[0]) {
       setTemplateKey((prev) => prev || tplRes.data[0]!.key);
     }
     setLoadingData(false);
-  }, [user, selectedEventId]);
+  }, [user]);
 
   useEffect(() => {
     if (user) {
@@ -348,8 +349,11 @@ function DashboardPage() {
                     type="text"
                     required
                     dir="ltr"
+                    autoComplete="off"
+                    spellCheck={false}
                     value={slug}
-                    onChange={(e) => setSlug(sanitizeSlug(e.target.value))}
+                    onChange={(e) => setSlug(sanitizeSlugInput(e.target.value))}
+                    onBlur={() => setSlug((prev) => sanitizeSlug(prev))}
                     placeholder="ahmed-hasnaa"
                     className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm font-mono"
                   />

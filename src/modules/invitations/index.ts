@@ -19,6 +19,7 @@ export {
   listActiveTemplates,
   listMyInvitations,
   sanitizeSlug,
+  sanitizeSlugInput,
   updateInvitationStatus,
   updateInvitationTemplate,
   uploadCouplePhoto,

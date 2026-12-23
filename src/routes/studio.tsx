@@ -9,6 +9,7 @@ import {
   listActiveTemplates,
   listMyInvitations,
   sanitizeSlug,
+  sanitizeSlugInput,
   updateInvitationTemplate,
   uploadCouplePhoto,
   type CelebrationSound,
@@ -550,8 +551,11 @@ function OwnerStudioPage() {
                   type="text"
                   required
                   dir="ltr"
+                  autoComplete="off"
+                  spellCheck={false}
                   value={slug}
-                  onChange={(e) => setSlug(sanitizeSlug(e.target.value))}
+                  onChange={(e) => setSlug(sanitizeSlugInput(e.target.value))}
+                  onBlur={() => setSlug((prev) => sanitizeSlug(prev))}
                   placeholder="ahmed-hasnaa"
                   className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 font-mono text-sm"
                 />

@@ -66,14 +66,17 @@ export interface PublicInvitationPayload {
   } | null;
 }
 
-export function sanitizeSlug(raw: string): string {
+export function sanitizeSlugInput(raw: string): string {
   return raw
-    .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9-]+/g, '-')
-    .replace(/^-+|-+$/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/[^a-z0-9-]+/g, '')
     .replace(/-{2,}/g, '-')
     .slice(0, 64);
+}
+
+export function sanitizeSlug(raw: string): string {
+  return sanitizeSlugInput(raw.trim()).replace(/^-+|-+$/g, '');
 }
 
 export const createInvitationSchema = z.object({
