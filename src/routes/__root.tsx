@@ -71,7 +71,8 @@ function RootDocument({ children }: { children: ReactNode }) {
 
 function RootLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const isFullBleed = pathname.startsWith('/i/') || pathname.startsWith('/demo/');
+  const isFullBleed =
+    pathname.startsWith('/i/') || pathname.startsWith('/demo/') || pathname.startsWith('/s/');
 
   return (
     <RootDocument>

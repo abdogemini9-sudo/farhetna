@@ -649,6 +649,11 @@ function OwnerStudioPage() {
                       فتح الدعوة
                     </Button>
                   </Link>
+                  <Link to="/s/$slug" params={{ slug: deliveredSlug }}>
+                    <Button variant="secondary" size="sm">
+                      🎉 صفحة الاستيكر الصوتي
+                    </Button>
+                  </Link>
                 </div>
               </div>
 
