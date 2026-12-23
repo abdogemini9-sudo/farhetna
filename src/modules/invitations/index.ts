@@ -20,6 +20,7 @@ export {
   listMyInvitations,
   sanitizeSlug,
   updateInvitationStatus,
+  updateInvitationTemplate,
   type CreateInvitationInput,
   type InvitationContent,
   type InvitationRow,

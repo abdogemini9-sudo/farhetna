@@ -16,6 +16,7 @@ import {
   listMyInvitations,
   sanitizeSlug,
   updateInvitationStatus,
+  updateInvitationTemplate,
   type InvitationRow,
   type TemplateRow,
 } from '@/modules/invitations';
@@ -43,7 +44,9 @@ function DashboardPage() {
   // Create Invitation form state
   const [selectedEventId, setSelectedEventId] = useState('');
   const [slug, setSlug] = useState('');
-  const [templateKey, setTemplateKey] = useState('dark-red');
+  const [templateKey, setTemplateKey] = useState('minimalism-v3-dark-red');
+  const [invLang, setInvLang] = useState<'ar' | 'en'>('ar');
+  const [namesLang, setNamesLang] = useState<'ar' | 'en'>('ar');
   const [groomName, setGroomName] = useState('');
   const [brideName, setBrideName] = useState('');
   const [message, setMessage] = useState('');
@@ -147,6 +150,8 @@ function DashboardPage() {
       eventId: selectedEventId,
       slug,
       templateKey,
+      lang: invLang,
+      namesLang,
       groomName,
       brideName,
       message,
@@ -161,6 +166,15 @@ function DashboardPage() {
     setGroomName('');
     setBrideName('');
     setMessage('');
+    await loadAll();
+  }
+
+  async function handleSwitchTemplate(invId: string, nextTemplateKey: string) {
+    const res = await updateInvitationTemplate(invId, nextTemplateKey);
+    if (res.error) {
+      setError(res.error);
+      return;
+    }
     await loadAll();
   }
 
@@ -344,25 +358,56 @@ function DashboardPage() {
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
                     <label className="mb-1 block text-xs font-bold text-stone-700">
-                      اسم العريس (اختياري)
+                      لغة الدعوة
+                    </label>
+                    <select
+                      value={invLang}
+                      onChange={(e) => setInvLang(e.target.value as 'ar' | 'en')}
+                      className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
+                    >
+                      <option value="ar">العربية (RTL)</option>
+                      <option value="en">English (LTR)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-bold text-stone-700">
+                      لغة أسماء العروسين
+                    </label>
+                    <select
+                      value={namesLang}
+                      onChange={(e) => setNamesLang(e.target.value as 'ar' | 'en')}
+                      className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
+                    >
+                      <option value="ar">عربي (أحمد &amp; حسناء)</option>
+                      <option value="en">English Serif (Ahmed &amp; Hasnaa)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-bold text-stone-700">
+                      {namesLang === 'en' ? 'اسم العريس بالإنجليزية' : 'اسم العريس (اختياري)'}
                     </label>
                     <input
                       type="text"
+                      dir={namesLang === 'en' ? 'ltr' : 'rtl'}
                       value={groomName}
                       onChange={(e) => setGroomName(e.target.value)}
-                      placeholder="أحمد"
+                      placeholder={namesLang === 'en' ? 'Ahmed' : 'أحمد'}
                       className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
                     />
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-bold text-stone-700">
-                      اسم العروس (اختياري)
+                      {namesLang === 'en' ? 'اسم العروس بالإنجليزية' : 'اسم العروس (اختياري)'}
                     </label>
                     <input
                       type="text"
+                      dir={namesLang === 'en' ? 'ltr' : 'rtl'}
                       value={brideName}
                       onChange={(e) => setBrideName(e.target.value)}
-                      placeholder="حسناء"
+                      placeholder={namesLang === 'en' ? 'Hasnaa' : 'حسناء'}
                       className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
                     />
                   </div>
@@ -446,7 +491,21 @@ function DashboardPage() {
                           {inv.status === 'published' ? 'منشورة' : 'مسودة'}
                         </StatusBadge>
                       </div>
-                      <p className="mt-1 text-xs text-stone-600">القالب: {inv.template_key}</p>
+                      <div className="mt-2 flex items-center gap-2">
+                        <label className="text-[11px] font-bold text-stone-500">القالب:</label>
+                        <select
+                          aria-label="تبديل القالب"
+                          value={inv.template_key}
+                          onChange={(e) => void handleSwitchTemplate(inv.id, e.target.value)}
+                          className="rounded-lg border border-brand-800/20 bg-white px-2 py-1 text-xs font-bold text-brand-900"
+                        >
+                          {templates.map((t) => (
+                            <option key={t.key} value={t.key}>
+                              {t.name_ar}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">

@@ -15,12 +15,18 @@ export interface TemplateTheme {
   surface?: string;
   fg?: string;
   accent?: string;
+  gold?: string;
   headingFont?: string;
+  layoutStyle?: 'arched-velvet' | 'solid-cards' | 'arched-minimal' | 'ornate-frame';
 }
 
 export interface InvitationContent {
+  lang?: 'ar' | 'en';
+  namesLang?: 'ar' | 'en';
   groomName?: string;
   brideName?: string;
+  groomNameEn?: string;
+  brideNameEn?: string;
   groomParents?: string;
   brideParents?: string;
   subtitle?: string;
@@ -75,6 +81,8 @@ export const createInvitationSchema = z.object({
       'الرابط يجب أن يحتوي على 3 أحرف إنجليزية أو أرقام على الأقل (مثال: ahmed-hasnaa)',
     ),
   templateKey: z.string().trim().min(1, 'يرجى اختيار قالب للدعوة'),
+  lang: z.enum(['ar', 'en']).default('ar'),
+  namesLang: z.enum(['ar', 'en']).default('ar'),
   groomName: z.string().trim().max(60).optional().or(z.literal('')),
   brideName: z.string().trim().max(60).optional().or(z.literal('')),
   groomParents: z.string().trim().max(120).optional().or(z.literal('')),
@@ -132,12 +140,18 @@ export async function createInvitation(
   if (!supabase) return { data: null, error: 'Supabase غير مُعدّ بعد.' };
 
   const content: Record<string, Json> = {
+    lang: parsed.data.lang,
+    namesLang: parsed.data.namesLang,
     groomName: parsed.data.groomName || '',
     brideName: parsed.data.brideName || '',
     groomParents: parsed.data.groomParents || '',
     brideParents: parsed.data.brideParents || '',
     message: parsed.data.message || '',
-    closingText: parsed.data.closingText || 'حضوركم هو أجمل هدية لنا!',
+    closingText:
+      parsed.data.closingText ||
+      (parsed.data.lang === 'en'
+        ? 'Your presence would be the greatest gift we could receive!'
+        : 'حضوركم هو أجمل هدية لنا!'),
     envelopeEnabled: parsed.data.envelopeEnabled,
   };
 
@@ -162,6 +176,21 @@ export async function createInvitation(
   }
 
   return { data, error: null };
+}
+
+export async function updateInvitationTemplate(
+  id: string,
+  templateKey: string,
+): Promise<{ error: string | null }> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return { error: 'Supabase غير مُعدّ بعد.' };
+
+  const { error } = await supabase
+    .from('invitations')
+    .update({ template_key: templateKey })
+    .eq('id', id);
+
+  return { error: error ? error.message : null };
 }
 
 export async function updateInvitationStatus(
