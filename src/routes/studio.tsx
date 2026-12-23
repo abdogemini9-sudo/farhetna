@@ -20,8 +20,9 @@ import {
 import { getTemplatePreset } from '@/modules/invitations/presets';
 import {
   buildWhatsAppShareUrl,
+  generateCelebrationSoundWav,
   generateCoupleCardPng,
-  generateWhatsAppStickerPng,
+  generateWhatsAppStickerAssets,
   playCelebrationSound,
   SOUND_EFFECT_LABELS,
   STICKER_PHRASES,
@@ -63,10 +64,13 @@ function OwnerStudioPage() {
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [creating, setCreating] = useState(false);
 
-  // Instant Delivery Pack Preview (Card PNG + Sticker PNG + Link)
+  // Instant Delivery Pack Preview (Card PNG + Bride & Groom Sticker WebP/PNG + Sound WAV + Link)
   const [deliveredSlug, setDeliveredSlug] = useState<string | null>(null);
+  const [deliveredSound, setDeliveredSound] = useState<CelebrationSound>('zaghroota');
   const [cardPreviewUrl, setCardPreviewUrl] = useState<string | null>(null);
   const [stickerPreviewUrl, setStickerPreviewUrl] = useState<string | null>(null);
+  const [stickerWebpUrl, setStickerWebpUrl] = useState<string | null>(null);
+  const [stickerAudioUrl, setStickerAudioUrl] = useState<string | null>(null);
   const [generatingAssets, setGeneratingAssets] = useState(false);
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
 
@@ -145,6 +149,7 @@ function OwnerStudioPage() {
     venue?: string | null;
     photo?: string;
     phrase: string;
+    sound?: CelebrationSound;
     namesEn: boolean;
   }) {
     setGeneratingAssets(true);
@@ -153,8 +158,9 @@ function OwnerStudioPage() {
     const dateText = params.dateStr
       ? new Date(params.dateStr).toLocaleDateString('ar-EG', { dateStyle: 'full' })
       : undefined;
+    const activeSound: CelebrationSound = params.sound ?? 'zaghroota';
 
-    const [cardPng, stickerPng] = await Promise.all([
+    const [cardPng, stickerAssets] = await Promise.all([
       generateCoupleCardPng({
         coupleTitle: params.coupleTitle,
         eventLabel: params.eventLabel,
@@ -167,7 +173,7 @@ function OwnerStudioPage() {
         gold: preset.theme.gold,
         namesEn: params.namesEn,
       }),
-      generateWhatsAppStickerPng({
+      generateWhatsAppStickerAssets({
         phrase: params.phrase,
         coupleTitle: params.coupleTitle,
         inviteUrl,
@@ -177,8 +183,11 @@ function OwnerStudioPage() {
     ]);
 
     setDeliveredSlug(params.targetSlug);
+    setDeliveredSound(activeSound);
     setCardPreviewUrl(cardPng);
-    setStickerPreviewUrl(stickerPng);
+    setStickerPreviewUrl(stickerAssets.pngDataUrl);
+    setStickerWebpUrl(stickerAssets.webpDataUrl);
+    setStickerAudioUrl(generateCelebrationSoundWav(activeSound));
     setGeneratingAssets(false);
   }
 
@@ -242,7 +251,7 @@ function OwnerStudioPage() {
       return;
     }
 
-    // 3. Auto-generate Couple Card PNG + WhatsApp Sticker PNG right away!
+    // 3. Auto-generate Couple Card PNG + Bride & Groom Sticker WebP/PNG + Sound WAV right away!
     await generateDeliveryAssets({
       targetSlug: cleanSlug,
       tplKey: templateKey,
@@ -252,6 +261,7 @@ function OwnerStudioPage() {
       venue: venueName || null,
       photo: photoUrl || undefined,
       phrase: stickerPhrase,
+      sound: soundEffect,
       namesEn: namesLang === 'en',
     });
 
@@ -642,26 +652,81 @@ function OwnerStudioPage() {
                 </div>
               </div>
 
-              {/* Sticker PNG Preview & Download */}
+              {/* Bride & Groom Sticker Preview + Interactive Sound + WebP/PNG/WAV Downloads */}
               {stickerPreviewUrl && (
                 <div className="rounded-2xl border border-brand-800/15 bg-ivory-50 p-4 text-center">
-                  <p className="mb-2 text-xs font-extrabold text-brand-900">
-                    🎊 استيكر الواتساب (512×512 PNG شفاف مع كود QR)
+                  <p className="mb-1 text-xs font-extrabold text-brand-900">
+                    👰🤵 استيكر العريس والعروسة للواتساب (512×512 شفاف + صوت)
                   </p>
-                  <img
-                    src={stickerPreviewUrl}
-                    alt="استيكر واتساب"
-                    className="mx-auto h-44 w-44 object-contain"
-                  />
-                  <Button
-                    size="sm"
-                    className="mt-3"
-                    onClick={() =>
-                      downloadDataUrl(stickerPreviewUrl, `sticker-${deliveredSlug}.png`)
-                    }
+                  <p className="mb-2 text-[11px] text-stone-500">
+                    اضغط على الاستيكر لسماع الصوت 🔊
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => playCelebrationSound(deliveredSound)}
+                    title="اضغط لسماع صوت الاستيكر"
+                    className="group relative mx-auto block rounded-full transition-transform hover:scale-105 active:scale-95"
                   >
-                    تحميل استيكر الواتساب PNG
-                  </Button>
+                    <img
+                      src={stickerPreviewUrl}
+                      alt="استيكر واتساب"
+                      className="mx-auto h-52 w-52 object-contain drop-shadow-md"
+                    />
+                  </button>
+
+                  <div className="mt-3 flex flex-wrap justify-center gap-2">
+                    <Button
+                      size="sm"
+                      onClick={() =>
+                        downloadDataUrl(
+                          stickerWebpUrl || stickerPreviewUrl,
+                          `whatsapp-sticker-${deliveredSlug}.webp`,
+                        )
+                      }
+                    >
+                      تحميل استيكر واتساب (WebP)
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() =>
+                        downloadDataUrl(stickerPreviewUrl, `sticker-${deliveredSlug}.png`)
+                      }
+                    >
+                      تحميل (PNG)
+                    </Button>
+                  </div>
+
+                  {stickerAudioUrl && (
+                    <div className="mt-4 rounded-xl border border-gold-500/30 bg-white p-3">
+                      <p className="mb-2 text-[11px] font-bold text-brand-900">
+                        🔊 صوت الاستيكر ({SOUND_EFFECT_LABELS[deliveredSound]})
+                      </p>
+                      <audio
+                        controls
+                        src={stickerAudioUrl}
+                        className="mx-auto h-9 w-full max-w-xs"
+                      />
+                      <div className="mt-2 flex justify-center gap-2">
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => playCelebrationSound(deliveredSound)}
+                        >
+                          تشغيل الصوت 🔊
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() =>
+                            downloadDataUrl(stickerAudioUrl, `sound-${deliveredSlug}.wav`)
+                          }
+                        >
+                          تحميل الصوت (WAV)
+                        </Button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -770,6 +835,7 @@ function OwnerStudioPage() {
                           venue: ev?.venue_name,
                           photo: content.photoUrl,
                           phrase: content.stickerPhrase || STICKER_PHRASES[0],
+                          sound: content.soundEffect || 'zaghroota',
                           namesEn: content.namesLang === 'en',
                         })
                       }

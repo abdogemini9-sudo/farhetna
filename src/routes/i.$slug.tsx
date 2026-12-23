@@ -19,22 +19,36 @@ export const Route = createFileRoute('/i/$slug')({
       };
     }
 
+    const coupleLabel =
+      inv.content.groomName && inv.content.brideName
+        ? `${inv.content.groomName} & ${inv.content.brideName}`
+        : inv.event.title;
     const title = inv.guest
-      ? `${inv.event.title} — ${inv.guest.full_name} | فرحتنا`
-      : `${inv.event.title} | فرحتنا`;
+      ? `🎊 ${inv.guest.full_name} — دعوة ${coupleLabel} | فرحتنا`
+      : `🎊 ${coupleLabel} — اضغط لفتح الدعوة وسماع الفرحة 🔊 | فرحتنا`;
     const description =
       inv.content.message ||
       (inv.event.venue_name
-        ? `يسعدنا دعوتكم لحضور ${inv.event.title} في ${inv.event.venue_name}`
-        : `يسعدنا دعوتكم لحضور ${inv.event.title}`);
+        ? `يسعدنا دعوتكم لحضور ${inv.event.title} في ${inv.event.venue_name} — اضغط على الكارت لفتح الدعوة.`
+        : `يسعدنا دعوتكم لحضور ${inv.event.title} — اضغط على الكارت لفتح الدعوة.`);
+    const ogImage =
+      inv.content.photoUrl || 'https://farhetna.dataanalysistopfoods.workers.dev/og-image.jpg';
 
     return {
       meta: [
         { title },
         { name: 'description', content: description },
         { property: 'og:type', content: 'website' },
+        { property: 'og:site_name', content: 'فرحتنا | FARHETNA' },
         { property: 'og:title', content: title },
         { property: 'og:description', content: description },
+        { property: 'og:image', content: ogImage },
+        { property: 'og:image:width', content: '1200' },
+        { property: 'og:image:height', content: '630' },
+        { name: 'twitter:card', content: 'summary_large_image' },
+        { name: 'twitter:title', content: title },
+        { name: 'twitter:description', content: description },
+        { name: 'twitter:image', content: ogImage },
       ],
     };
   },

@@ -11,9 +11,12 @@ export const SHARING_MODULE: DomainModuleDescriptor = {
 
 export { buildGuestInviteUrl, buildWhatsAppShareUrl, generateQrDataUrl } from './service';
 export {
+  generateCelebrationSoundWav,
   generateCoupleCardPng,
+  generateWhatsAppStickerAssets,
   generateWhatsAppStickerPng,
   playCelebrationSound,
   SOUND_EFFECT_LABELS,
   STICKER_PHRASES,
+  type WhatsAppStickerAssets,
 } from './cardGenerator';
