@@ -13,10 +13,12 @@ export { buildGuestInviteUrl, buildWhatsAppShareUrl, generateQrDataUrl } from '.
 export {
   generateCelebrationSoundWav,
   generateCoupleCardPng,
+  generateWeddingStoryVideo,
   generateWhatsAppStickerAssets,
   generateWhatsAppStickerPng,
   playCelebrationSound,
   SOUND_EFFECT_LABELS,
   STICKER_PHRASES,
+  type StoryVideoResult,
   type WhatsAppStickerAssets,
 } from './cardGenerator';

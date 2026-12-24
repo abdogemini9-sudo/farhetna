@@ -17,7 +17,8 @@ export interface TemplateTheme {
   accent?: string;
   gold?: string;
   headingFont?: string;
-  layoutStyle?: 'arched-velvet' | 'solid-cards' | 'arched-minimal' | 'ornate-frame';
+  layoutStyle?:
+    'royal-lanterns' | 'arched-velvet' | 'solid-cards' | 'arched-minimal' | 'ornate-frame';
 }
 
 export type CelebrationSound = 'none' | 'zaghroota' | 'mabrouk' | 'wedding_chime';
@@ -33,8 +34,10 @@ export interface InvitationContent {
   brideParents?: string;
   subtitle?: string;
   message?: string;
+  dressCode?: string;
   closingText?: string;
   photoUrl?: string;
+  audioUrl?: string;
   soundEffect?: CelebrationSound;
   stickerPhrase?: string;
   envelopeEnabled?: boolean;
@@ -96,8 +99,10 @@ export const createInvitationSchema = z.object({
   groomParents: z.string().trim().max(120).optional().or(z.literal('')),
   brideParents: z.string().trim().max(120).optional().or(z.literal('')),
   message: z.string().trim().max(600).optional().or(z.literal('')),
+  dressCode: z.string().trim().max(120).optional().or(z.literal('')),
   closingText: z.string().trim().max(240).optional().or(z.literal('')),
   photoUrl: z.string().trim().optional().or(z.literal('')),
+  audioUrl: z.string().trim().optional().or(z.literal('')),
   soundEffect: z.enum(['none', 'zaghroota', 'mabrouk', 'wedding_chime']).default('zaghroota'),
   stickerPhrase: z.string().trim().max(40).optional().or(z.literal('')),
   publishImmediately: z.boolean().default(true),
@@ -159,14 +164,18 @@ export async function createInvitation(
     groomParents: parsed.data.groomParents || '',
     brideParents: parsed.data.brideParents || '',
     message: parsed.data.message || '',
+    dressCode:
+      parsed.data.dressCode ||
+      (parsed.data.lang === 'en' ? 'Formal Wedding Attire' : 'برجاء الالتزام بأناقة الحضور'),
     photoUrl: parsed.data.photoUrl || '',
+    audioUrl: parsed.data.audioUrl || '',
     soundEffect: parsed.data.soundEffect,
-    stickerPhrase: parsed.data.stickerPhrase || 'ألف مبروك ♥',
+    stickerPhrase: parsed.data.stickerPhrase || 'ألف مبروك يا عروسة ♥',
     closingText:
       parsed.data.closingText ||
       (parsed.data.lang === 'en'
-        ? 'Your presence would be the greatest gift we could receive!'
-        : 'حضوركم هو أجمل هدية لنا!'),
+        ? 'Your presence is the secret of our joy ♥'
+        : 'وجودكم .. سر سعادتنا ♥'),
     envelopeEnabled: parsed.data.envelopeEnabled,
   };
 
@@ -214,6 +223,31 @@ export async function uploadCouplePhoto(
   const { error } = await supabase.storage
     .from('farhetna-media')
     .upload(path, file, { contentType: file.type || 'image/jpeg' });
+
+  if (error) return { url: null, error: error.message };
+
+  const { data } = supabase.storage.from('farhetna-media').getPublicUrl(path);
+  return { url: data.publicUrl, error: null };
+}
+
+export async function uploadInvitationAudio(
+  ownerId: string,
+  file: File,
+): Promise<{ url: string | null; error: string | null }> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return { url: null, error: 'Supabase غير مُعدّ بعد.' };
+
+  if (file.size > 10 * 1024 * 1024) {
+    return { url: null, error: 'حجم الملف الصوتي يجب ألا يتجاوز 10 ميجابايت.' };
+  }
+
+  const ext = file.name.split('.').pop()?.toLowerCase() || 'mp3';
+  const safeExt = ['mp3', 'wav', 'm4a', 'ogg', 'webm', 'aac'].includes(ext) ? ext : 'mp3';
+  const path = `${ownerId}/audio-${crypto.randomUUID()}.${safeExt}`;
+
+  const { error } = await supabase.storage
+    .from('farhetna-media')
+    .upload(path, file, { contentType: file.type || 'audio/mpeg' });
 
   if (error) return { url: null, error: error.message };
 

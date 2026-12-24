@@ -1,7 +1,7 @@
 import type { TemplateTheme } from './service';
 
 export type TemplateLayoutStyle =
-  'arched-velvet' | 'solid-cards' | 'arched-minimal' | 'ornate-frame';
+  'royal-lanterns' | 'arched-velvet' | 'solid-cards' | 'arched-minimal' | 'ornate-frame';
 
 export interface FarhetnaTemplatePreset {
   key: string;
@@ -24,10 +24,34 @@ export interface FarhetnaTemplatePreset {
 
 export const FARHETNA_TEMPLATES: readonly FarhetnaTemplatePreset[] = [
   {
+    key: 'royal-lanterns-velvet',
+    nameAr: 'الفوانيس الملكية والعنابي',
+    nameEn: 'Royal Egyptian Lanterns',
+    badgeAr: 'حصري • الإصدار الملكي ✨',
+    tags: ['Royal', 'Lanterns', 'Velvet', 'Roses', '3D Couple', 'Audio'],
+    descriptionAr:
+      'تصميم مصري ملكي بفوانيس ذهبية مضيئة، ستائر عنابية وورود، ظرف بختم شمعي بقلبين، بتلات ورد متساقطة، عداد ملكي ومشغل زغروطة/موسيقى مدمج.',
+    sampleGroomAr: 'أحمد',
+    sampleBrideAr: 'منى',
+    sampleGroomEn: 'Ahmed',
+    sampleBrideEn: 'Mona',
+    sampleEventAr: 'حفل زفاف',
+    sampleEventEn: 'Royal Wedding',
+    theme: {
+      bg: '#F7E6CE',
+      surface: '#FFF8EC',
+      fg: '#3F0E13',
+      accent: '#5A0E19',
+      gold: '#C89F5C',
+      headingFont: "'Aref Ruqaa', 'Amiri', serif",
+      layoutStyle: 'royal-lanterns',
+    },
+  },
+  {
     key: 'minimalism-v3-dark-red',
     nameAr: 'المخمل العنابي V3',
     nameEn: 'Minimalism V3 - Dark Red',
-    badgeAr: 'جديد • الأكثر فخامة',
+    badgeAr: 'الأكثر فخامة',
     tags: ['Minimalist', 'Dark Red', 'Velvet', 'Roses', 'Luxurious'],
     descriptionAr:
       'كارت فاخر على مخمل عنابي داكن: كل قسم على لوحة بارشمنت كريمية مقوّسة، ظرف نبيتي بختم شمع ذهبي بقلبين، وستارة مخملية وباقة ورد عنابي وعاجي.',

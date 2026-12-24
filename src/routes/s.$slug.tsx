@@ -262,11 +262,12 @@ function InteractiveSoundStickerPage() {
         .sticker-playing { animation: gentleSway 1.1s ease-in-out infinite; }
       `}</style>
 
-      {/* Hidden Master Audio Element (MP3 optimized + WAV fallback) */}
+      {/* Hidden Master Audio Element (Custom uploaded MP3/WAV if set, else Egyptian Zaghroota Master) */}
       <audio
         ref={audioRef}
         preload="auto"
         playsInline
+        crossOrigin="anonymous"
         onEnded={() => {
           setIsPlaying(false);
           stopVisualizer();
@@ -277,6 +278,7 @@ function InteractiveSoundStickerPage() {
           stopVisualizer();
         }}
       >
+        {data?.content.audioUrl && <source src={data.content.audioUrl} />}
         <source src="/sound-sticker/congratulations.mp3" type="audio/mpeg" />
         <source src="/sound-sticker/congratulations.wav" type="audio/wav" />
       </audio>
@@ -421,10 +423,20 @@ function InteractiveSoundStickerPage() {
                 alt="استيكر تهنئة زفاف عربي ثلاثي الأبعاد — ألف مبروك يا عروسة"
                 className="mx-auto block h-auto w-full drop-shadow-[0_14px_24px_rgba(81,20,25,0.22)]"
               />
+
+              {/* Personalized Real Couple Names Ribbon fused onto the 3D Sticker */}
+              <div className="pointer-events-none relative z-20 mx-auto -mt-5 w-fit max-w-[90%] rounded-full border-2 border-[#E7C274] bg-gradient-to-b from-[#6B1220] to-[#420710] px-5 py-1 shadow-[0_6px_16px_rgba(66,7,16,0.38)]">
+                <span
+                  className="block text-base font-extrabold tracking-wide text-[#FFE9B2] sm:text-lg"
+                  style={{ fontFamily: "'Aref Ruqaa', 'Amiri', serif" }}
+                >
+                  {coupleTitle}
+                </span>
+              </div>
             </div>
 
             {/* Real Live Audio-Reactive Sound-Wave Bar */}
-            <div className="mx-auto -mt-2 flex w-fit items-center gap-3 rounded-full border-2 border-[#C89F5C] bg-[#FFF8EB] px-4 py-2 shadow-md">
+            <div className="mx-auto mt-2.5 flex w-fit items-center gap-3 rounded-full border-2 border-[#C89F5C] bg-[#FFF8EB] px-4 py-2 shadow-md">
               <span
                 className={`flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#E6BD6A] to-[#B68232] text-sm font-black text-[#3F0E13] shadow-inner transition-transform ${
                   isPlaying ? 'scale-105' : ''
@@ -482,7 +494,7 @@ function InteractiveSoundStickerPage() {
           ) : isDemo ? (
             <Link
               to="/demo/$tpl"
-              params={{ tpl: 'minimalism-v3-dark-red' }}
+              params={{ tpl: 'royal-lanterns-velvet' }}
               className="flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#D9AF62] bg-gradient-to-b from-[#6B1822] to-[#470E14] px-6 py-3.5 text-base font-extrabold text-[#FFF8EB] no-underline shadow-[0_10px_24px_rgba(81,20,25,0.3)] transition hover:brightness-110 active:scale-[0.98]"
             >
               <span>افتح كارت الدعوة 💌</span>

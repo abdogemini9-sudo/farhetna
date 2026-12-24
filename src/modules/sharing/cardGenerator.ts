@@ -637,9 +637,9 @@ export interface WhatsAppStickerAssets {
 }
 
 /**
- * Generates a 512x512 die-cut WhatsApp Sticker (both WebP & PNG) featuring
- * a cute illustrated Bride & Groom, thick white WhatsApp sticker outline,
- * Egyptian festive phrase ribbon, couple names, and a compact scannable QR badge.
+ * Generates a 512x512 die-cut WhatsApp Sticker (both WebP & PNG) compositing
+ * the glossy 3D Arab Bride & Groom artwork with the couple's real names stamped
+ * on a metallic-gold burgundy ribbon (no fake play controls, WhatsApp compliant).
  */
 export async function generateWhatsAppStickerAssets(opts: {
   phrase: string;
@@ -653,132 +653,82 @@ export async function generateWhatsAppStickerAssets(opts: {
   canvas.height = 512;
   const ctx = canvas.getContext('2d')!;
 
-  const accent = opts.accent || '#511419';
+  const accent = opts.accent || '#5A0E19';
   const gold = opts.gold || '#C89F5C';
 
-  // 1. Thick glossy white WhatsApp die-cut sticker base with subtle drop shadow
+  let used3dArtwork = false;
+  try {
+    const sticker3d = await loadImage('/sound-sticker/wedding-sticker-clean.png');
+    // Draw the 3D cartoon bride & groom sticker slightly elevated to leave room for the couple nameplate
+    ctx.drawImage(sticker3d, 22, 0, 468, 468);
+    used3dArtwork = true;
+  } catch {
+    // Fallback to vector medallion if 3D asset fails to load
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.22)';
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 5;
+    ctx.beginPath();
+    ctx.arc(256, 252, 232, 0, Math.PI * 2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(256, 252, 218, 0, Math.PI * 2);
+    const bgGrad = ctx.createRadialGradient(256, 210, 30, 256, 252, 220);
+    bgGrad.addColorStop(0, '#FFFDF9');
+    bgGrad.addColorStop(0.75, '#FFF3E0');
+    bgGrad.addColorStop(1, '#F6DFC0');
+    ctx.fillStyle = bgGrad;
+    ctx.fill();
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = accent;
+    ctx.stroke();
+    ctx.restore();
+
+    drawSparkle(ctx, 118, 178, 12, gold);
+    drawSparkle(ctx, 396, 176, 11, gold);
+    drawBrideAndGroom(ctx, accent, gold);
+  }
+
+  // Personalized Couple Nameplate Banner fused at the bottom with thick white die-cut outline
+  const cleanNames = opts.coupleTitle.replace(/\s*&\s*/g, ' ♥ ').trim();
+  const pillY = used3dArtwork ? 430 : 356;
+  const pillH = 62;
+  const pillW = 396;
+  const pillX = (512 - pillW) / 2;
+
   ctx.save();
   ctx.shadowColor = 'rgba(0, 0, 0, 0.22)';
-  ctx.shadowBlur = 14;
-  ctx.shadowOffsetY = 5;
-  ctx.beginPath();
-  ctx.arc(256, 252, 232, 0, Math.PI * 2);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.fill();
-  ctx.restore();
-
-  // 2. Inner luxury cream & velvet medallion backdrop
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(256, 252, 218, 0, Math.PI * 2);
-  const bgGrad = ctx.createRadialGradient(256, 210, 30, 256, 252, 220);
-  bgGrad.addColorStop(0, '#FFFDF9');
-  bgGrad.addColorStop(0.75, '#FFF3E0');
-  bgGrad.addColorStop(1, '#F6DFC0');
-  ctx.fillStyle = bgGrad;
-  ctx.fill();
-  ctx.lineWidth = 7;
-  ctx.strokeStyle = accent;
-  ctx.stroke();
-
-  // Inner gold dashed decorative ring
-  ctx.beginPath();
-  ctx.arc(256, 252, 206, 0, Math.PI * 2);
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = gold;
-  ctx.stroke();
-  ctx.restore();
-
-  // 3. Decorative sparkles & mini hearts
-  drawSparkle(ctx, 118, 178, 12, gold);
-  drawSparkle(ctx, 396, 176, 11, gold);
-  drawSparkle(ctx, 134, 290, 8, accent);
-  drawSparkle(ctx, 382, 292, 8, accent);
-  drawHeart(ctx, 148, 140, 10, '#D93B54');
-  drawHeart(ctx, 366, 140, 10, '#D93B54');
-
-  // 4. Illustrated Bride & Groom in the center!
-  drawBrideAndGroom(ctx, accent, gold);
-
-  // 5. Top festive Egyptian ribbon pill (e.g. "زغروطة للفرح 🎊" / "ألف مبروك ♥")
-  ctx.save();
-  drawRoundedRect(ctx, 96, 36, 320, 56, 28);
-  ctx.fillStyle = accent;
-  ctx.fill();
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = '#FFFFFF';
-  ctx.stroke();
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = gold;
-  ctx.stroke();
-
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#FFFDF9';
-  ctx.font = 'bold 30px Cairo, sans-serif';
-  ctx.fillText(opts.phrase || 'ألف مبروك ♥', 256, 74);
-  ctx.restore();
-
-  // 6. Bottom luxury nameplate banner with couple names
-  ctx.save();
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.16)';
   ctx.shadowBlur = 8;
   ctx.shadowOffsetY = 3;
-  drawRoundedRect(ctx, 44, 344, 424, 72, 36);
-  ctx.fillStyle = accent;
+  drawRoundedRect(ctx, pillX - 5, pillY - 5, pillW + 10, pillH + 10, 36);
+  ctx.fillStyle = '#FFFFFF';
   ctx.fill();
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = '#FFFFFF';
-  ctx.stroke();
   ctx.restore();
 
   ctx.save();
-  drawRoundedRect(ctx, 50, 350, 412, 60, 30);
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = gold;
+  const grad = ctx.createLinearGradient(0, pillY, 0, pillY + pillH);
+  grad.addColorStop(0, '#721322');
+  grad.addColorStop(1, accent);
+  drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 31);
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.lineWidth = 3.5;
+  ctx.strokeStyle = '#E7C274';
   ctx.stroke();
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#FFFDF9';
-  ctx.font = 'bold 34px "Aref Ruqaa", Amiri, Cairo, serif';
-  ctx.fillText(opts.coupleTitle, 256, 391);
-  ctx.restore();
-
-  // 7. Bottom sound & link callout pill + compact QR badge
-  ctx.save();
-  drawRoundedRect(ctx, 118, 426, 276, 44, 22);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.fill();
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = gold;
-  ctx.stroke();
-
-  ctx.textAlign = 'center';
-  ctx.fillStyle = accent;
-  ctx.font = 'bold 20px Cairo, sans-serif';
-  ctx.fillText('🔊 افتح الدعوة واسمع الفرحة', 256, 455);
-  ctx.restore();
-
-  // Compact scannable QR medallion at bottom-right edge
-  const qrData = await QRCode.toDataURL(opts.inviteUrl, {
-    width: 96,
-    margin: 1,
-    color: { dark: accent, light: '#FFFFFF' },
-  });
-  const qrImg = await loadImage(qrData);
-  ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.18)';
-  ctx.shadowBlur = 6;
-  drawRoundedRect(ctx, 396, 398, 92, 92, 16);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.fill();
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = gold;
-  ctx.stroke();
-  ctx.drawImage(qrImg, 404, 406, 76, 76);
+  ctx.fillStyle = '#FFE9B2';
+  const fontSize = cleanNames.length > 22 ? 26 : 32;
+  ctx.font = `bold ${fontSize}px "Aref Ruqaa", Amiri, Cairo, serif`;
+  ctx.fillText(cleanNames, 256, pillY + 42);
   ctx.restore();
 
   const pngDataUrl = canvas.toDataURL('image/png');
-  const webpCandidate = canvas.toDataURL('image/webp', 0.92);
+  const webpCandidate = canvas.toDataURL('image/webp', 0.86);
   const webpDataUrl = webpCandidate.startsWith('data:image/webp') ? webpCandidate : pngDataUrl;
 
   return { pngDataUrl, webpDataUrl };
@@ -796,4 +746,256 @@ export async function generateWhatsAppStickerPng(opts: {
 }): Promise<string> {
   const { pngDataUrl } = await generateWhatsAppStickerAssets(opts);
   return pngDataUrl;
+}
+
+export interface StoryVideoResult {
+  blobUrl: string;
+  extension: 'mp4' | 'webm';
+}
+
+/**
+ * Generates an animated 9:16 vertical WhatsApp Status / Reels video (720x1280, ~4.5s)
+ * featuring the Royal Lanterns hero or couple photo, animated 3D couple sticker,
+ * couple names, venue, date, falling rose petals, floating hearts, and real audio!
+ */
+export async function generateWeddingStoryVideo(opts: {
+  coupleTitle: string;
+  eventLabel: string;
+  dateText?: string;
+  venueText?: string;
+  photoUrl?: string;
+  audioUrl?: string;
+  namesEn?: boolean;
+}): Promise<StoryVideoResult> {
+  if (typeof MediaRecorder === 'undefined') {
+    throw new Error('المتصفح لا يدعم تسجيل الفيديو مباشرة.');
+  }
+
+  const W = 720;
+  const H = 1280;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d')!;
+
+  const [stickerImg, heroImg] = await Promise.all([
+    loadImage('/sound-sticker/wedding-sticker-clean.png').catch(() => null),
+    loadImage(opts.photoUrl || '/royal-card/hero-lanterns-couple.webp').catch(() => null),
+  ]);
+
+  // Mix real audio (custom uploaded MP3/WAV or our master Egyptian Zaghroota MP3) into MediaStream
+  const videoStream = canvas.captureStream(24);
+  const AudioCtx =
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+
+  let audioCtx: AudioContext | null = null;
+  let audioSource: AudioBufferSourceNode | null = null;
+  let durationSec = 4.4;
+
+  const combinedStream = new MediaStream([...videoStream.getVideoTracks()]);
+
+  if (AudioCtx) {
+    try {
+      audioCtx = new AudioCtx();
+      const audioSrcUrl = opts.audioUrl || '/sound-sticker/congratulations.mp3';
+      const resp = await fetch(audioSrcUrl);
+      if (resp.ok) {
+        const arrBuf = await resp.arrayBuffer();
+        const decoded = await audioCtx.decodeAudioData(arrBuf);
+        durationSec = Math.min(8, Math.max(4.2, decoded.duration));
+        const dest = audioCtx.createMediaStreamDestination();
+        audioSource = audioCtx.createBufferSource();
+        audioSource.buffer = decoded;
+        audioSource.connect(dest);
+        dest.stream.getAudioTracks().forEach((tr) => combinedStream.addTrack(tr));
+      }
+    } catch {
+      // Proceed cleanly with video-only stream if cross-origin audio blocks decode
+    }
+  }
+
+  const mimeCandidates = [
+    'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+    'video/mp4',
+    'video/webm;codecs=vp9,opus',
+    'video/webm;codecs=vp8,opus',
+    'video/webm',
+  ];
+  const chosenMime = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+  const isMp4 = chosenMime.includes('mp4');
+
+  const recorder = new MediaRecorder(
+    combinedStream,
+    chosenMime ? { mimeType: chosenMime, videoBitsPerSecond: 2_400_000 } : undefined,
+  );
+  const chunks: BlobPart[] = [];
+  recorder.ondataavailable = (ev) => {
+    if (ev.data.size > 0) chunks.push(ev.data);
+  };
+
+  const petals = Array.from({ length: 18 }, (_, i) => ({
+    x: (i * 97 + 40) % W,
+    y0: -((i * 113) % 420),
+    vy: 140 + (i % 5) * 32,
+    sway: 24 + (i % 4) * 10,
+    size: 10 + (i % 4) * 3,
+  }));
+
+  const cleanTitle = opts.coupleTitle.replace(/\s*&\s*/g, ' ♥ ').trim();
+
+  const drawStoryFrame = (t: number) => {
+    // Rich Royal Burgundy & Warm Gold gradient background
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#5A0E19');
+    bg.addColorStop(0.5, '#3C0811');
+    bg.addColorStop(1, '#240409');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Ornate Cream Parchment inner card
+    ctx.save();
+    drawRoundedRect(ctx, 36, 48, W - 72, H - 96, 44);
+    const cardGrad = ctx.createLinearGradient(0, 48, 0, H - 48);
+    cardGrad.addColorStop(0, '#FFFBF2');
+    cardGrad.addColorStop(1, '#F5DEC0');
+    ctx.fillStyle = cardGrad;
+    ctx.fill();
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#D4AF62';
+    ctx.stroke();
+    ctx.restore();
+
+    // Top Hero Artwork (Lanterns or Couple Photo) inside clipped top rounded banner
+    if (heroImg) {
+      ctx.save();
+      drawRoundedRect(ctx, 52, 64, W - 104, 340, 32);
+      ctx.clip();
+      const sc = Math.max((W - 104) / heroImg.width, 340 / heroImg.height);
+      const dw = heroImg.width * sc;
+      const dh = heroImg.height * sc;
+      ctx.drawImage(heroImg, (W - dw) / 2, 64 + (340 - dh) / 2, dw, dh);
+      ctx.restore();
+    }
+
+    // Center Animated 3D Sticker with celebratory bounce + joyful sway
+    if (stickerImg) {
+      const bounce =
+        t < 0.6 ? 0.85 + 0.15 * (1 - Math.exp(-6 * (t / 0.6)) * Math.cos(8 * (t / 0.6))) : 1;
+      const pulse = 1 + 0.025 * Math.sin(t * 4.5);
+      const angle = 0.03 * Math.sin(t * 3.2);
+      const sSize = 400 * bounce * pulse;
+      ctx.save();
+      ctx.translate(W / 2, 615);
+      ctx.rotate(angle);
+      ctx.drawImage(stickerImg, -sSize / 2, -sSize / 2, sSize, sSize);
+      ctx.restore();
+    }
+
+    // Couple Names in Royal Burgundy Banner
+    ctx.save();
+    drawRoundedRect(ctx, 84, 835, W - 168, 96, 48);
+    ctx.fillStyle = '#5A0E19';
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#E5C175';
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#FFE9B2';
+    ctx.font = opts.namesEn
+      ? 'italic bold 52px "Cormorant Garamond", Georgia, serif'
+      : 'bold 52px "Aref Ruqaa", Amiri, Cairo, serif';
+    ctx.fillText(cleanTitle, W / 2, 900);
+    ctx.restore();
+
+    // Event Label, Date & Venue
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#5A0E19';
+    ctx.font = 'bold 30px Cairo, sans-serif';
+    ctx.fillText(opts.eventLabel || 'دعوة زفاف خاصة', W / 2, 990);
+
+    if (opts.dateText) {
+      ctx.fillStyle = '#4A1820';
+      ctx.font = 'bold 26px Cairo, sans-serif';
+      ctx.fillText(opts.dateText, W / 2, 1044);
+    }
+    if (opts.venueText) {
+      ctx.fillStyle = '#7A1E28';
+      ctx.font = 'bold 28px Cairo, sans-serif';
+      ctx.fillText(`📍 ${opts.venueText}`, W / 2, 1094);
+    }
+
+    // Animated Sound Wave Bars at bottom
+    const nBars = 15;
+    for (let i = 0; i < nBars; i++) {
+      const env = 1 - Math.abs((i - 7) / 7);
+      const bh = 12 + 34 * env * (0.35 + 0.65 * Math.abs(Math.sin(t * 10 + i * 0.7)));
+      const bx = W / 2 - 140 + i * 20;
+      ctx.fillStyle = i % 2 === 0 ? '#5A0E19' : '#C89F5C';
+      drawRoundedRect(ctx, bx, 1152 - bh / 2, 8, bh, 4);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = '#5A0E19';
+    ctx.font = 'bold 22px Cairo, sans-serif';
+    ctx.fillText('وجودكم .. سر سعادتنا ♥ • فرحتنا', W / 2, 1208);
+
+    // Falling Crimson Rose Petals
+    for (const p of petals) {
+      const py = (p.y0 + p.vy * t) % (H + 80);
+      const px = p.x + Math.sin(t * 2.5 + p.x) * p.sway;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(t * 1.4 + p.x);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.size, p.size * 0.62, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(196, 34, 58, 0.75)';
+      ctx.fill();
+      ctx.restore();
+    }
+  };
+
+  return new Promise<StoryVideoResult>((resolve, reject) => {
+    recorder.onstop = () => {
+      if (audioCtx) void audioCtx.close();
+      const blob = new Blob(chunks, { type: chosenMime || 'video/webm' });
+      resolve({
+        blobUrl: URL.createObjectURL(blob),
+        extension: isMp4 ? 'mp4' : 'webm',
+      });
+    };
+    recorder.onerror = () => {
+      if (audioCtx) void audioCtx.close();
+      reject(new Error('تعذر توليد فيديو الستوري.'));
+    };
+
+    recorder.start();
+    if (audioSource) {
+      try {
+        audioSource.start(0);
+      } catch {
+        // Ignore if already started
+      }
+    }
+
+    const startTs = performance.now();
+    const step = (now: number) => {
+      const elapsed = (now - startTs) / 1000;
+      drawStoryFrame(elapsed);
+      if (elapsed < durationSec) {
+        requestAnimationFrame(step);
+      } else {
+        if (audioSource) {
+          try {
+            audioSource.stop();
+          } catch {
+            // Ignore stop errors
+          }
+        }
+        recorder.stop();
+      }
+    };
+    requestAnimationFrame(step);
+  });
 }

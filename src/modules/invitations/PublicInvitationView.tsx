@@ -1,7 +1,12 @@
-import { type FormEvent, type ReactNode, useEffect, useMemo, useState } from 'react';
+import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { EVENT_CATEGORY_LABELS } from '@/modules/events';
 import { submitPublicRsvp } from '@/modules/rsvp';
 import { playCelebrationSound } from '@/modules/sharing';
+import {
+  RoyalCountdownRibbon,
+  RoyalLanternsEnvelopeCover,
+  RoyalMusicBar,
+} from './RoyalLanternsCard';
 import type { PublicInvitationPayload } from './service';
 
 interface Props {
@@ -234,13 +239,41 @@ function InvitationSheet({
   solid = false,
 }: {
   children: ReactNode;
-  layoutStyle: 'arched-velvet' | 'solid-cards' | 'arched-minimal' | 'ornate-frame';
+  layoutStyle:
+    'royal-lanterns' | 'arched-velvet' | 'solid-cards' | 'arched-minimal' | 'ornate-frame';
   accent: string;
   gold: string;
   surface: string;
   fg: string;
   solid?: boolean;
 }) {
+  if (layoutStyle === 'royal-lanterns') {
+    return (
+      <section
+        className="relative overflow-hidden rounded-[26px] border-2 px-6 py-8 text-center shadow-[0_14px_38px_rgba(81,20,25,0.16)] sm:px-9"
+        style={
+          solid
+            ? {
+                background: 'linear-gradient(180deg, #68101E 0%, #440812 100%)',
+                color: '#FFF8EC',
+                borderColor: gold,
+              }
+            : {
+                background: 'linear-gradient(180deg, #FFFBF3 0%, #F8E7CF 100%)',
+                color: fg,
+                borderColor: gold,
+              }
+        }
+      >
+        <div
+          className="pointer-events-none absolute inset-2 rounded-[20px] border"
+          style={{ borderColor: solid ? `${gold}55` : `${gold}70` }}
+        />
+        <div className="relative z-10">{children}</div>
+      </section>
+    );
+  }
+
   if (layoutStyle === 'arched-velvet') {
     return (
       <section
@@ -308,6 +341,7 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
   const namesEn = (content.namesLang ?? content.lang) === 'en';
 
   const layoutStyle = template.theme.layoutStyle ?? 'solid-cards';
+  const isRoyalLanterns = layoutStyle === 'royal-lanterns';
   const isArchedVelvet = layoutStyle === 'arched-velvet';
   const isArchedMinimal = layoutStyle === 'arched-minimal';
 
@@ -323,6 +357,43 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
   const headingFont = en ? "'Cormorant Garamond', Georgia, serif" : "'Aref Ruqaa', 'Amiri', serif";
 
   const [opened, setOpened] = useState(content.envelopeEnabled === false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [audioPlaying, setAudioPlaying] = useState(false);
+
+  const audioSrc = content.audioUrl || '/sound-sticker/congratulations.mp3';
+
+  function startAudio() {
+    if (content.soundEffect === 'none' && !content.audioUrl) return;
+    const el = audioRef.current;
+    if (el) {
+      el.currentTime = 0;
+      el.play()
+        .then(() => setAudioPlaying(true))
+        .catch(() => {
+          playCelebrationSound(content.soundEffect);
+        });
+    } else {
+      playCelebrationSound(content.soundEffect);
+    }
+  }
+
+  function toggleAudio() {
+    const el = audioRef.current;
+    if (!el) {
+      playCelebrationSound(content.soundEffect);
+      return;
+    }
+    if (audioPlaying) {
+      el.pause();
+      setAudioPlaying(false);
+    } else {
+      el.play()
+        .then(() => setAudioPlaying(true))
+        .catch(() => {
+          playCelebrationSound(content.soundEffect);
+        });
+    }
+  }
   const [rsvpName, setRsvpName] = useState(guest?.full_name ?? '');
   const [attending, setAttending] = useState(true);
   const [partySize, setPartySize] = useState(1);
@@ -417,16 +488,45 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
     <div
       className="min-h-screen px-4 py-8 sm:py-12"
       style={{
-        background: isArchedVelvet
-          ? `radial-gradient(circle at 50% 10%, #5c161d 0%, ${bg} 55%, #2b070b 100%)`
-          : bg,
-        color: isArchedVelvet ? '#FFF7EB' : fg,
+        background: isRoyalLanterns
+          ? 'radial-gradient(circle at 50% 0%, #66101E 0%, #3E0811 55%, #23040A 100%)'
+          : isArchedVelvet
+            ? `radial-gradient(circle at 50% 10%, #5c161d 0%, ${bg} 55%, #2b070b 100%)`
+            : bg,
+        color: isArchedVelvet || isRoyalLanterns ? '#FFF7EB' : fg,
       }}
       dir={en ? 'ltr' : 'rtl'}
       lang={en ? 'en' : 'ar'}
     >
+      {/* Master Audio Element (Custom uploaded MP3/WAV or Egyptian Zaghroota Master) */}
+      <audio
+        ref={audioRef}
+        src={audioSrc}
+        preload="auto"
+        playsInline
+        onEnded={() => setAudioPlaying(false)}
+      />
+
       {/* Envelope Opening Overlay */}
-      {!opened && (
+      {!opened && isRoyalLanterns && (
+        <RoyalLanternsEnvelopeCover
+          invitation={invitation}
+          en={en}
+          namesEn={namesEn}
+          displayGroom={displayGroom}
+          displayBride={displayBride}
+          hasCouple={hasCouple}
+          coupleFont={coupleFont}
+          isPlaying={audioPlaying}
+          onToggleAudio={toggleAudio}
+          onOpenEnvelope={() => {
+            startAudio();
+            setOpened(true);
+          }}
+        />
+      )}
+
+      {!opened && !isRoyalLanterns && (
         <div
           className="fixed inset-0 z-50 grid place-items-center p-5"
           style={{ background: `radial-gradient(circle at 50% 30%, ${accent}, #1f0508)` }}
@@ -476,7 +576,7 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
             <button
               type="button"
               onClick={() => {
-                playCelebrationSound(content.soundEffect);
+                startAudio();
                 setOpened(true);
               }}
               className="mt-6 rounded-full px-9 py-3 text-sm font-bold text-[#FFF7EB] shadow-md transition-transform hover:scale-105"
@@ -488,15 +588,23 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
         </div>
       )}
 
-      {/* Main Stacked Arched / Editorial Sheets */}
+      {/* Main Stacked Arched / Royal / Editorial Sheets */}
       <main className="mx-auto max-w-lg space-y-7">
+        {/* Persistent Compact Music / Zaghroota Bar when Opened */}
+        {opened && (content.soundEffect !== 'none' || Boolean(content.audioUrl)) && (
+          <div className="flex justify-center">
+            <RoyalMusicBar isPlaying={audioPlaying} onToggle={toggleAudio} en={en} compact />
+          </div>
+        )}
+
         {/* Sheet 1: Hero & Couple */}
         <InvitationSheet {...sheetProps}>
           <p
             className="text-xs font-extrabold tracking-[0.18em] uppercase"
             style={{ color: accent }}
           >
-            {content.subtitle || (en ? 'SAVE THE DATE' : 'احفظوا التاريخ')}
+            {content.subtitle ||
+              (en ? 'SAVE THE DATE' : isRoyalLanterns ? '♥ دعوة خاصة ♥' : 'احفظوا التاريخ')}
           </p>
 
           <div className="my-4">
@@ -509,6 +617,17 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
                   src={content.photoUrl}
                   alt={event.title}
                   className="h-64 w-full rounded-t-[100px] rounded-b-xl object-cover"
+                />
+              </div>
+            ) : isRoyalLanterns ? (
+              <div
+                className="mx-auto overflow-hidden rounded-2xl border-2 shadow-lg"
+                style={{ borderColor: gold }}
+              >
+                <img
+                  src="/royal-card/hero-lanterns-couple.webp"
+                  alt={event.title}
+                  className="block h-auto w-full object-cover"
                 />
               </div>
             ) : (
@@ -525,7 +644,7 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
                 {displayGroom}
               </h1>
               <div className="my-1 font-serif text-2xl italic opacity-60" style={{ color: gold }}>
-                &amp;
+                {isRoyalLanterns ? '♥' : '&'}
               </div>
               <h1
                 className={`text-4xl font-bold sm:text-5xl ${namesEn ? 'italic' : ''}`}
@@ -544,6 +663,16 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
             <p className="mt-4 text-sm font-bold opacity-85" style={{ color: fg }}>
               {formattedDate}
             </p>
+          )}
+
+          {isRoyalLanterns && content.dressCode && (
+            <p className="mt-2 inline-block rounded-full border border-[#C89F5C]/60 bg-[#FFFDF8] px-4 py-1 text-xs font-bold text-[#5A0E19]">
+              🤵 {content.dressCode}
+            </p>
+          )}
+
+          {isRoyalLanterns && event.starts_at && (
+            <RoyalCountdownRibbon dateStr={event.starts_at} en={en} />
           )}
         </InvitationSheet>
 

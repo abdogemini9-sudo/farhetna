@@ -23,6 +23,7 @@ export {
   updateInvitationStatus,
   updateInvitationTemplate,
   uploadCouplePhoto,
+  uploadInvitationAudio,
   type CelebrationSound,
   type CreateInvitationInput,
   type InvitationContent,

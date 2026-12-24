@@ -12,6 +12,7 @@ import {
   sanitizeSlugInput,
   updateInvitationTemplate,
   uploadCouplePhoto,
+  uploadInvitationAudio,
   type CelebrationSound,
   type InvitationContent,
   type InvitationRow,
@@ -20,8 +21,8 @@ import {
 import { getTemplatePreset } from '@/modules/invitations/presets';
 import {
   buildWhatsAppShareUrl,
-  generateCelebrationSoundWav,
   generateCoupleCardPng,
+  generateWeddingStoryVideo,
   generateWhatsAppStickerAssets,
   playCelebrationSound,
   SOUND_EFFECT_LABELS,
@@ -31,6 +32,16 @@ import {
 export const Route = createFileRoute('/studio')({
   component: OwnerStudioPage,
 });
+
+interface DeliveryMeta {
+  coupleTitle: string;
+  eventLabel: string;
+  dateText?: string;
+  venue?: string;
+  photo?: string;
+  audioUrl?: string;
+  namesEn: boolean;
+}
 
 function OwnerStudioPage() {
   const { user, loading: authLoading, configured } = useAuth();
@@ -42,7 +53,7 @@ function OwnerStudioPage() {
 
   // All-in-One Creation Form
   const [category, setCategory] = useState<EventCategoryKey>('wedding');
-  const [templateKey, setTemplateKey] = useState('minimalism-v3-dark-red');
+  const [templateKey, setTemplateKey] = useState('royal-lanterns-velvet');
   const [invLang, setInvLang] = useState<'ar' | 'en'>('ar');
   const [namesLang, setNamesLang] = useState<'ar' | 'en'>('ar');
   const [groomName, setGroomName] = useState('');
@@ -53,6 +64,7 @@ function OwnerStudioPage() {
   const [venueName, setVenueName] = useState('');
   const [venueAddress, setVenueAddress] = useState('');
   const [mapUrl, setMapUrl] = useState('');
+  const [dressCode, setDressCode] = useState('برجاء الالتزام بأناقة الحضور');
   const [message, setMessage] = useState(
     'يسعدنا ويشرفنا دعوتكم لحضور حفل زفافنا، وبحضوركم تكتمل فرحتنا.',
   );
@@ -62,15 +74,21 @@ function OwnerStudioPage() {
   const [stickerPhrase, setStickerPhrase] = useState<string>(STICKER_PHRASES[0]);
   const [photoUrl, setPhotoUrl] = useState('');
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [audioUrl, setAudioUrl] = useState('');
+  const [uploadingAudio, setUploadingAudio] = useState(false);
   const [creating, setCreating] = useState(false);
 
-  // Instant Delivery Pack Preview (Card PNG + Bride & Groom Sticker WebP/PNG + Sound WAV + Link)
+  // Instant Delivery Pack Preview (Card PNG + 3D Sticker WebP/PNG + Sound + 9:16 Story Video + Links)
   const [deliveredSlug, setDeliveredSlug] = useState<string | null>(null);
   const [deliveredSound, setDeliveredSound] = useState<CelebrationSound>('zaghroota');
+  const [deliveredMeta, setDeliveredMeta] = useState<DeliveryMeta | null>(null);
   const [cardPreviewUrl, setCardPreviewUrl] = useState<string | null>(null);
   const [stickerPreviewUrl, setStickerPreviewUrl] = useState<string | null>(null);
   const [stickerWebpUrl, setStickerWebpUrl] = useState<string | null>(null);
   const [stickerAudioUrl, setStickerAudioUrl] = useState<string | null>(null);
+  const [storyVideoUrl, setStoryVideoUrl] = useState<string | null>(null);
+  const [storyVideoExt, setStoryVideoExt] = useState<'mp4' | 'webm'>('webm');
+  const [generatingStory, setGeneratingStory] = useState(false);
   const [generatingAssets, setGeneratingAssets] = useState(false);
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
 
@@ -112,7 +130,7 @@ function OwnerStudioPage() {
     return (
       <EmptyState
         title="استوديو تنفيذ الدعوات (خاص بالإدارة والمصمم)"
-        description="سجّل الدخول بحسابك لإنشاء دعوات العملاء، توليد صورة العروسين، استيكر الواتساب بالزغروطة والكود، وإرسال الرابط مباشرة."
+        description="سجّل الدخول بحسابك لإنشاء دعوات العملاء، توليد صورة العروسين، استيكر الواتساب بالزغروطة والكود، وفيديو الستوري وإرسال الرابط مباشرة."
         action={
           <Link to="/login">
             <Button>تسجيل الدخول للاستوديو</Button>
@@ -140,6 +158,19 @@ function OwnerStudioPage() {
     setPhotoUrl(res.url);
   }
 
+  async function handleAudioUpload(file?: File) {
+    if (!file || !user) return;
+    setUploadingAudio(true);
+    setError(null);
+    const res = await uploadInvitationAudio(user.id, file);
+    setUploadingAudio(false);
+    if (res.error || !res.url) {
+      setError(res.error ?? 'تعذر رفع الملف الصوتي.');
+      return;
+    }
+    setAudioUrl(res.url);
+  }
+
   async function generateDeliveryAssets(params: {
     targetSlug: string;
     tplKey: string;
@@ -148,11 +179,13 @@ function OwnerStudioPage() {
     dateStr?: string | null;
     venue?: string | null;
     photo?: string;
+    customAudioUrl?: string;
     phrase: string;
     sound?: CelebrationSound;
     namesEn: boolean;
   }) {
     setGeneratingAssets(true);
+    setStoryVideoUrl(null);
     const preset = getTemplatePreset(params.tplKey);
     const inviteUrl = `${origin}/i/${params.targetSlug}`;
     const dateText = params.dateStr
@@ -184,11 +217,43 @@ function OwnerStudioPage() {
 
     setDeliveredSlug(params.targetSlug);
     setDeliveredSound(activeSound);
+    setDeliveredMeta({
+      coupleTitle: params.coupleTitle,
+      eventLabel: params.eventLabel,
+      dateText,
+      venue: params.venue ?? undefined,
+      photo: params.photo,
+      audioUrl: params.customAudioUrl,
+      namesEn: params.namesEn,
+    });
     setCardPreviewUrl(cardPng);
     setStickerPreviewUrl(stickerAssets.pngDataUrl);
     setStickerWebpUrl(stickerAssets.webpDataUrl);
-    setStickerAudioUrl(generateCelebrationSoundWav(activeSound));
+    setStickerAudioUrl(params.customAudioUrl || '/sound-sticker/congratulations.mp3');
     setGeneratingAssets(false);
+  }
+
+  async function handleGenerateStoryVideo() {
+    if (!deliveredMeta) return;
+    setGeneratingStory(true);
+    setError(null);
+    try {
+      const res = await generateWeddingStoryVideo({
+        coupleTitle: deliveredMeta.coupleTitle,
+        eventLabel: deliveredMeta.eventLabel,
+        dateText: deliveredMeta.dateText,
+        venueText: deliveredMeta.venue,
+        photoUrl: deliveredMeta.photo,
+        audioUrl: deliveredMeta.audioUrl,
+        namesEn: deliveredMeta.namesEn,
+      });
+      setStoryVideoUrl(res.blobUrl);
+      setStoryVideoExt(res.extension);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'تعذر توليد فيديو الستوري.');
+    } finally {
+      setGeneratingStory(false);
+    }
   }
 
   async function handleCreateFullOrder(e: FormEvent) {
@@ -238,7 +303,9 @@ function OwnerStudioPage() {
       groomParents,
       brideParents,
       message,
+      dressCode,
       photoUrl,
+      audioUrl,
       soundEffect,
       stickerPhrase,
       publishImmediately: true,
@@ -251,7 +318,7 @@ function OwnerStudioPage() {
       return;
     }
 
-    // 3. Auto-generate Couple Card PNG + Bride & Groom Sticker WebP/PNG + Sound WAV right away!
+    // 3. Auto-generate Couple Card PNG + Personalized 3D Sticker WebP/PNG right away!
     await generateDeliveryAssets({
       targetSlug: cleanSlug,
       tplKey: templateKey,
@@ -260,6 +327,7 @@ function OwnerStudioPage() {
       dateStr: startsAt || null,
       venue: venueName || null,
       photo: photoUrl || undefined,
+      customAudioUrl: audioUrl || undefined,
       phrase: stickerPhrase,
       sound: soundEffect,
       namesEn: namesLang === 'en',
@@ -478,29 +546,79 @@ function OwnerStudioPage() {
               </div>
             </div>
 
-            {/* Couple Photo Upload */}
-            <div className="rounded-2xl border border-brand-800/15 bg-ivory-50 p-4">
-              <label className="mb-1.5 block text-xs font-extrabold text-brand-900">
-                📸 صورة العروسين (تظهر في الدعوة وفي بطاقة الواتساب)
+            {/* Dress Code (Royal Card 3rd Column) */}
+            <div>
+              <label className="mb-1 block text-xs font-bold text-stone-700">
+                🤵 ملاحظة الحضور / Dress Code (تظهر في القالب الملكي)
               </label>
-              <div className="flex flex-wrap items-center gap-3">
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  disabled={uploadingPhoto}
-                  onChange={(e) => void handlePhotoUpload(e.target.files?.[0])}
-                  className="text-xs"
-                />
-                {uploadingPhoto && (
-                  <span className="text-xs font-bold text-brand-800">جارٍ الرفع...</span>
-                )}
-                {photoUrl && (
-                  <img
-                    src={photoUrl}
-                    alt="صورة العروسين"
-                    className="h-14 w-14 rounded-full border-2 border-gold-500 object-cover"
+              <input
+                type="text"
+                value={dressCode}
+                onChange={(e) => setDressCode(e.target.value)}
+                placeholder="برجاء الالتزام بأناقة الحضور"
+                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
+              />
+            </div>
+
+            {/* Couple Photo + Custom MP3/WAV Song Upload */}
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="rounded-2xl border border-brand-800/15 bg-ivory-50 p-4">
+                <label className="mb-1.5 block text-xs font-extrabold text-brand-900">
+                  📸 صورة العروسين (اختياري)
+                </label>
+                <div className="flex flex-wrap items-center gap-3">
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    disabled={uploadingPhoto}
+                    onChange={(e) => void handlePhotoUpload(e.target.files?.[0])}
+                    className="w-full text-xs"
                   />
-                )}
+                  {uploadingPhoto && (
+                    <span className="text-xs font-bold text-brand-800">جارٍ الرفع...</span>
+                  )}
+                  {photoUrl && (
+                    <img
+                      src={photoUrl}
+                      alt="صورة العروسين"
+                      className="h-12 w-12 rounded-full border-2 border-gold-500 object-cover"
+                    />
+                  )}
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-brand-800/15 bg-ivory-50 p-4">
+                <label className="mb-1.5 block text-xs font-extrabold text-brand-900">
+                  🎵 رفع أغنية أو تهنئة MP3/WAV مخصصة (اختياري)
+                </label>
+                <div className="space-y-2">
+                  <input
+                    type="file"
+                    accept="audio/mpeg,audio/mp3,audio/wav,audio/mp4,audio/m4a,audio/ogg,audio/webm"
+                    disabled={uploadingAudio}
+                    onChange={(e) => void handleAudioUpload(e.target.files?.[0])}
+                    className="w-full text-xs"
+                  />
+                  {uploadingAudio && (
+                    <span className="text-xs font-bold text-brand-800">جارٍ رفع الصوت...</span>
+                  )}
+                  {audioUrl ? (
+                    <div className="space-y-1">
+                      <audio controls src={audioUrl} className="h-8 w-full" />
+                      <button
+                        type="button"
+                        onClick={() => setAudioUrl('')}
+                        className="text-[11px] font-bold text-rose-700 underline"
+                      >
+                        حذف الصوت المخصص (الرجوع للزغروطة الافتراضية)
+                      </button>
+                    </div>
+                  ) : (
+                    <p className="text-[11px] text-stone-500">
+                      لو سبته فاضي هيشتغل صوت الزغروطة المصرية + «ألف مبروك يا عروسة!» تلقائياً.
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -735,6 +853,54 @@ function OwnerStudioPage() {
                 </div>
               )}
 
+              {/* 9:16 WhatsApp Status / Instagram Reels Story Video Generator */}
+              <div className="rounded-2xl border border-gold-500/40 bg-ivory-50 p-4 text-center">
+                <p className="mb-1 text-xs font-extrabold text-brand-900">
+                  🎬 فيديو ستوري للواتساب والإنستجرام (9:16 بالصوت والأنيميشن)
+                </p>
+                <p className="mb-3 text-[11px] text-stone-500">
+                  يولّد فيديو عمودي جاهز للستوري بأسماء العروسين والزغروطة أو الأغنية المرفوعة!
+                </p>
+                {storyVideoUrl ? (
+                  <div className="space-y-3">
+                    <video
+                      controls
+                      playsInline
+                      src={storyVideoUrl}
+                      className="mx-auto max-h-72 rounded-xl border-2 border-gold-500 shadow-md"
+                    />
+                    <div className="flex flex-wrap justify-center gap-2">
+                      <Button
+                        size="sm"
+                        onClick={() =>
+                          downloadDataUrl(storyVideoUrl, `story-${deliveredSlug}.${storyVideoExt}`)
+                        }
+                      >
+                        تحميل فيديو الستوري ({storyVideoExt.toUpperCase()}) ⬇️
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={generatingStory}
+                        onClick={() => void handleGenerateStoryVideo()}
+                      >
+                        إعادة التوليد
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <Button
+                    size="sm"
+                    disabled={generatingStory}
+                    onClick={() => void handleGenerateStoryVideo()}
+                  >
+                    {generatingStory
+                      ? 'جارٍ تسجيل فيديو الستوري بالصوت (~5 ثوانٍ)...'
+                      : '🎬 توليد فيديو ستوري للواتساب بالصوت'}
+                  </Button>
+                )}
+              </div>
+
               {/* Couple Card PNG Preview & Download */}
               {cardPreviewUrl && (
                 <div className="rounded-2xl border border-brand-800/15 bg-ivory-50 p-4 text-center">
@@ -820,7 +986,7 @@ function OwnerStudioPage() {
                       {copiedSlug === inv.slug ? 'تم النسخ ✓' : 'نسخ الرابط'}
                     </Button>
                     <a
-                      href={buildWhatsAppShareUrl({ inviteUrl: `${origin}/i/${inv.slug}` })}
+                      href={buildWhatsAppShareUrl({ inviteUrl: `${origin}/s/${inv.slug}` })}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="rounded-full bg-emerald-700 px-3.5 py-1.5 text-xs font-bold text-white no-underline hover:bg-emerald-800"
@@ -839,14 +1005,20 @@ function OwnerStudioPage() {
                           dateStr: ev?.starts_at,
                           venue: ev?.venue_name,
                           photo: content.photoUrl,
+                          customAudioUrl: content.audioUrl,
                           phrase: content.stickerPhrase || STICKER_PHRASES[0],
                           sound: content.soundEffect || 'zaghroota',
                           namesEn: content.namesLang === 'en',
                         })
                       }
                     >
-                      توليد الكارت والاستيكر
+                      توليد الكارت والاستيكر والستوري
                     </Button>
+                    <Link to="/s/$slug" params={{ slug: inv.slug }}>
+                      <Button variant="secondary" size="sm">
+                        الاستيكر الصوتي
+                      </Button>
+                    </Link>
                     <Link to="/invitations/$id" params={{ id: inv.id }}>
                       <Button variant="secondary" size="sm">
                         الضيوف
