@@ -247,7 +247,7 @@ function OwnerStudioPage() {
     setQrTargetMode('sticker');
     setQrFramedUrl(qrAssets.framedQrDataUrl);
     setQrPureUrl(qrAssets.pureQrDataUrl);
-    setStickerAudioUrl(params.customAudioUrl || '/sound-sticker/congratulations.mp3');
+    setStickerAudioUrl(params.customAudioUrl || '/sound-sticker/congratulations.mp3?v=2');
     setGeneratingAssets(false);
   }
 

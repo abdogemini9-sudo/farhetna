@@ -907,12 +907,12 @@ export async function generateWeddingStoryVideo(opts: {
   if (AudioCtx) {
     try {
       audioCtx = new AudioCtx();
-      const audioSrcUrl = opts.audioUrl || '/sound-sticker/congratulations.mp3';
+      const audioSrcUrl = opts.audioUrl || '/sound-sticker/congratulations.mp3?v=2';
       const resp = await fetch(audioSrcUrl);
       if (resp.ok) {
         const arrBuf = await resp.arrayBuffer();
         const decoded = await audioCtx.decodeAudioData(arrBuf);
-        durationSec = Math.min(8, Math.max(4.2, decoded.duration));
+        durationSec = Math.min(15.5, Math.max(4.5, decoded.duration));
         const dest = audioCtx.createMediaStreamDestination();
         audioSource = audioCtx.createBufferSource();
         audioSource.buffer = decoded;

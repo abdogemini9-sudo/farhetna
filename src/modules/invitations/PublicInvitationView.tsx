@@ -360,7 +360,7 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [audioPlaying, setAudioPlaying] = useState(false);
 
-  const audioSrc = content.audioUrl || '/sound-sticker/congratulations.mp3';
+  const audioSrc = content.audioUrl || '/sound-sticker/congratulations.mp3?v=2';
 
   function startAudio() {
     if (content.soundEffect === 'none' && !content.audioUrl) return;

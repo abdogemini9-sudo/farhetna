@@ -279,8 +279,8 @@ function InteractiveSoundStickerPage() {
         }}
       >
         {data?.content.audioUrl && <source src={data.content.audioUrl} />}
-        <source src="/sound-sticker/congratulations.mp3" type="audio/mpeg" />
-        <source src="/sound-sticker/congratulations.wav" type="audio/wav" />
+        <source src="/sound-sticker/congratulations.mp3?v=2" type="audio/mpeg" />
+        <source src="/sound-sticker/congratulations.wav?v=2" type="audio/wav" />
       </audio>
 
       {/* Main Luxury Egyptian Wedding Frame */}
