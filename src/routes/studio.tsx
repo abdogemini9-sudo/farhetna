@@ -22,6 +22,7 @@ import { getTemplatePreset } from '@/modules/invitations/presets';
 import {
   buildWhatsAppShareUrl,
   generateCoupleCardPng,
+  generateInvitationQrCardPng,
   generateWeddingStoryVideo,
   generateWhatsAppStickerAssets,
   playCelebrationSound,
@@ -40,6 +41,8 @@ interface DeliveryMeta {
   venue?: string;
   photo?: string;
   audioUrl?: string;
+  accent?: string;
+  gold?: string;
   namesEn: boolean;
 }
 
@@ -78,7 +81,7 @@ function OwnerStudioPage() {
   const [uploadingAudio, setUploadingAudio] = useState(false);
   const [creating, setCreating] = useState(false);
 
-  // Instant Delivery Pack Preview (Card PNG + 3D Sticker WebP/PNG + Sound + 9:16 Story Video + Links)
+  // Instant Delivery Pack Preview (Card PNG + 3D Sticker WebP/PNG + Luxury QR + Sound + 9:16 Story Video)
   const [deliveredSlug, setDeliveredSlug] = useState<string | null>(null);
   const [deliveredSound, setDeliveredSound] = useState<CelebrationSound>('zaghroota');
   const [deliveredMeta, setDeliveredMeta] = useState<DeliveryMeta | null>(null);
@@ -86,6 +89,9 @@ function OwnerStudioPage() {
   const [stickerPreviewUrl, setStickerPreviewUrl] = useState<string | null>(null);
   const [stickerWebpUrl, setStickerWebpUrl] = useState<string | null>(null);
   const [stickerAudioUrl, setStickerAudioUrl] = useState<string | null>(null);
+  const [qrTargetMode, setQrTargetMode] = useState<'sticker' | 'invite'>('sticker');
+  const [qrFramedUrl, setQrFramedUrl] = useState<string | null>(null);
+  const [qrPureUrl, setQrPureUrl] = useState<string | null>(null);
   const [storyVideoUrl, setStoryVideoUrl] = useState<string | null>(null);
   const [storyVideoExt, setStoryVideoExt] = useState<'mp4' | 'webm'>('webm');
   const [generatingStory, setGeneratingStory] = useState(false);
@@ -193,7 +199,7 @@ function OwnerStudioPage() {
       : undefined;
     const activeSound: CelebrationSound = params.sound ?? 'zaghroota';
 
-    const [cardPng, stickerAssets] = await Promise.all([
+    const [cardPng, stickerAssets, qrAssets] = await Promise.all([
       generateCoupleCardPng({
         coupleTitle: params.coupleTitle,
         eventLabel: params.eventLabel,
@@ -213,6 +219,13 @@ function OwnerStudioPage() {
         accent: preset.theme.accent,
         gold: preset.theme.gold,
       }),
+      generateInvitationQrCardPng({
+        targetUrl: `${origin}/s/${params.targetSlug}`,
+        coupleTitle: params.coupleTitle,
+        subtitle: 'امسح الكود لفتح الدعوة وسماع الزغروطة 💌',
+        accent: preset.theme.accent,
+        gold: preset.theme.gold,
+      }),
     ]);
 
     setDeliveredSlug(params.targetSlug);
@@ -224,13 +237,37 @@ function OwnerStudioPage() {
       venue: params.venue ?? undefined,
       photo: params.photo,
       audioUrl: params.customAudioUrl,
+      accent: preset.theme.accent,
+      gold: preset.theme.gold,
       namesEn: params.namesEn,
     });
     setCardPreviewUrl(cardPng);
     setStickerPreviewUrl(stickerAssets.pngDataUrl);
     setStickerWebpUrl(stickerAssets.webpDataUrl);
+    setQrTargetMode('sticker');
+    setQrFramedUrl(qrAssets.framedQrDataUrl);
+    setQrPureUrl(qrAssets.pureQrDataUrl);
     setStickerAudioUrl(params.customAudioUrl || '/sound-sticker/congratulations.mp3');
     setGeneratingAssets(false);
+  }
+
+  async function handleSwitchQrMode(mode: 'sticker' | 'invite') {
+    if (!deliveredSlug || !deliveredMeta) return;
+    setQrTargetMode(mode);
+    const targetUrl =
+      mode === 'sticker' ? `${origin}/s/${deliveredSlug}` : `${origin}/i/${deliveredSlug}`;
+    const res = await generateInvitationQrCardPng({
+      targetUrl,
+      coupleTitle: deliveredMeta.coupleTitle,
+      subtitle:
+        mode === 'sticker'
+          ? 'امسح الكود لفتح الدعوة وسماع الزغروطة 💌'
+          : 'امسح الكود لفتح كارت الدعوة مباشرة 💌',
+      accent: deliveredMeta.accent,
+      gold: deliveredMeta.gold,
+    });
+    setQrFramedUrl(res.framedQrDataUrl);
+    setQrPureUrl(res.pureQrDataUrl);
   }
 
   async function handleGenerateStoryVideo() {
@@ -850,6 +887,68 @@ function OwnerStudioPage() {
                       </div>
                     </div>
                   )}
+                </div>
+              )}
+
+              {/* Standalone Luxury Invitation QR Code Card (1024x1024 PNG + Pure QR) */}
+              {qrFramedUrl && (
+                <div className="rounded-2xl border border-gold-500/45 bg-ivory-50 p-4 text-center">
+                  <p className="mb-1 text-xs font-extrabold text-brand-900">
+                    📱 كود QR فاخر للدعوة (1024×1024 جاهز للطباعة والواتساب)
+                  </p>
+                  <div className="my-2 flex justify-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => void handleSwitchQrMode('sticker')}
+                      className={`rounded-full px-3 py-1 text-[11px] font-bold transition ${
+                        qrTargetMode === 'sticker'
+                          ? 'bg-brand-800 text-ivory-50'
+                          : 'border border-brand-800/20 bg-white text-brand-900'
+                      }`}
+                    >
+                      QR صفحة الاستيكر الصوتي (/s)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleSwitchQrMode('invite')}
+                      className={`rounded-full px-3 py-1 text-[11px] font-bold transition ${
+                        qrTargetMode === 'invite'
+                          ? 'bg-brand-800 text-ivory-50'
+                          : 'border border-brand-800/20 bg-white text-brand-900'
+                      }`}
+                    >
+                      QR كارت الدعوة المباشر (/i)
+                    </button>
+                  </div>
+                  <img
+                    src={qrFramedUrl}
+                    alt="كود QR الدعوة"
+                    className="mx-auto h-52 w-52 rounded-2xl border border-gold-500/50 object-contain shadow-sm"
+                  />
+                  <div className="mt-3 flex flex-wrap justify-center gap-2">
+                    <Button
+                      size="sm"
+                      onClick={() =>
+                        downloadDataUrl(
+                          qrFramedUrl,
+                          `qr-royal-${deliveredSlug}-${qrTargetMode}.png`,
+                        )
+                      }
+                    >
+                      تحميل كارت QR الفاخر (PNG) ⬇️
+                    </Button>
+                    {qrPureUrl && (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() =>
+                          downloadDataUrl(qrPureUrl, `qr-pure-${deliveredSlug}-${qrTargetMode}.png`)
+                        }
+                      >
+                        تحميل QR صافي (PNG)
+                      </Button>
+                    )}
+                  </div>
                 </div>
               )}
 

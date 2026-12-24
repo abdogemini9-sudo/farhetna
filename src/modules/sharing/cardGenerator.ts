@@ -748,6 +748,115 @@ export async function generateWhatsAppStickerPng(opts: {
   return pngDataUrl;
 }
 
+/**
+ * Generates a crisp 1024x1024 luxury standalone QR Code card PNG (framed in royal gold & burgundy)
+ * plus a pure scannable QR PNG for printing on physical cards, tables, or sharing on WhatsApp.
+ */
+export async function generateInvitationQrCardPng(opts: {
+  targetUrl: string;
+  coupleTitle: string;
+  subtitle?: string;
+  accent?: string;
+  gold?: string;
+}): Promise<{ framedQrDataUrl: string; pureQrDataUrl: string }> {
+  const accent = opts.accent || '#5A0E19';
+  const gold = opts.gold || '#C89F5C';
+
+  const pureQrDataUrl = await QRCode.toDataURL(opts.targetUrl, {
+    width: 800,
+    margin: 2,
+    errorCorrectionLevel: 'H',
+    color: { dark: accent, light: '#FFFFFF' },
+  });
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 1024;
+  const ctx = canvas.getContext('2d')!;
+
+  // Luxury warm ivory-cream parchment backdrop
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, 1024);
+  bgGrad.addColorStop(0, '#FFFDF8');
+  bgGrad.addColorStop(1, '#F6E5CB');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, 1024, 1024);
+
+  // Double metallic gold border
+  ctx.save();
+  drawRoundedRect(ctx, 28, 28, 968, 968, 44);
+  ctx.lineWidth = 8;
+  ctx.strokeStyle = gold;
+  ctx.stroke();
+
+  drawRoundedRect(ctx, 48, 48, 928, 928, 34);
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = `${accent}55`;
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.textAlign = 'center';
+
+  // Top label
+  ctx.fillStyle = accent;
+  ctx.font = 'bold 34px Cairo, sans-serif';
+  ctx.fillText('♥ دعوة خاصة ♥', 512, 118);
+
+  // Couple Names
+  const cleanTitle = opts.coupleTitle.replace(/\s*&\s*/g, ' ♥ ').trim();
+  ctx.fillStyle = accent;
+  ctx.font = 'bold 58px "Aref Ruqaa", "Cormorant Garamond", Amiri, serif';
+  ctx.fillText(cleanTitle, 512, 198);
+
+  // QR Container
+  const qrImg = await loadImage(pureQrDataUrl);
+  ctx.save();
+  ctx.shadowColor = 'rgba(90, 14, 25, 0.16)';
+  ctx.shadowBlur = 24;
+  ctx.shadowOffsetY = 8;
+  drawRoundedRect(ctx, 232, 238, 560, 560, 32);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = gold;
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.drawImage(qrImg, 262, 268, 500, 500);
+
+  // Center heart monogram badge inside high-error-correction QR
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(512, 518, 44, 0, Math.PI * 2);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = gold;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(512, 518, 34, 0, Math.PI * 2);
+  ctx.fillStyle = accent;
+  ctx.fill();
+  ctx.fillStyle = '#FFE4A3';
+  ctx.font = 'bold 28px serif';
+  ctx.fillText('♥♥', 512, 528);
+  ctx.restore();
+
+  // Bottom callout
+  ctx.fillStyle = accent;
+  ctx.font = 'bold 32px Cairo, sans-serif';
+  ctx.fillText(opts.subtitle || 'امسح الكود لفتح الدعوة وسماع الفرحة 💌', 512, 876);
+
+  ctx.fillStyle = '#7A5458';
+  ctx.font = '22px monospace';
+  ctx.fillText(opts.targetUrl.replace(/^https?:\/\//, ''), 512, 926);
+
+  return {
+    framedQrDataUrl: canvas.toDataURL('image/png'),
+    pureQrDataUrl,
+  };
+}
+
 export interface StoryVideoResult {
   blobUrl: string;
   extension: 'mp4' | 'webm';

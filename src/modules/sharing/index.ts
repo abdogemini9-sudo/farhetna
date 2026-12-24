@@ -13,6 +13,7 @@ export { buildGuestInviteUrl, buildWhatsAppShareUrl, generateQrDataUrl } from '.
 export {
   generateCelebrationSoundWav,
   generateCoupleCardPng,
+  generateInvitationQrCardPng,
   generateWeddingStoryVideo,
   generateWhatsAppStickerAssets,
   generateWhatsAppStickerPng,
