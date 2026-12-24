@@ -49,3 +49,18 @@
     }
   }
 }
+
+.protected-card-shield,
+.protected-card-shield * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+
+@media print {
+  .protected-card-shield {
+    display: none !important;
+    visibility: hidden !important;
+  }
+}

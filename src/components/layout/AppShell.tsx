@@ -9,11 +9,12 @@ interface AppShellProps {
 
 const ORDER_WHATSAPP_URL =
   'https://wa.me/?text=' +
-  encodeURIComponent('أهلاً منصة فرحتنا! عاوز أطلب تصميم دعوة رقمية لمناسبتي 🎉');
+  encodeURIComponent('أهلاً منصة فرحتنا! عاوز أطلب تصميم وتنفيذ دعوة رقمية لمناسبتي 🎉');
 
 export function AppShell({ children }: AppShellProps) {
   const { user, profile, logout } = useAuth();
-  const role = profile?.role;
+  const isStaff =
+    profile?.role === 'admin' || profile?.role === 'operator' || profile?.role === 'reseller';
 
   return (
     <div className="flex min-h-screen flex-col bg-ivory-50 text-stone-900" dir="rtl">
@@ -46,30 +47,26 @@ export function AppShell({ children }: AppShellProps) {
               href="/#features"
               className="rounded-full px-3 py-1.5 text-xs font-bold text-stone-700 no-underline transition-colors hover:bg-brand-50 hover:text-brand-800 sm:text-sm"
             >
-              خدماتنا
-            </a>
-
-            <a
-              href="/#pricing"
-              className="rounded-full px-3 py-1.5 text-xs font-bold text-stone-700 no-underline transition-colors hover:bg-brand-50 hover:text-brand-800 sm:text-sm"
-            >
-              الباقات
+              مميزاتنا
             </a>
 
             <Link
-              to="/demo/$tpl"
-              params={{ tpl: 'minimalism-v3-dark-red' }}
-              className="rounded-full bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-800 no-underline transition-colors hover:bg-brand-100 sm:text-sm"
+              to="/try"
+              activeProps={{ className: 'bg-brand-800 text-ivory-50' }}
+              inactiveProps={{
+                className: 'bg-brand-50 text-brand-800 hover:bg-brand-100',
+              }}
+              className="rounded-full px-3.5 py-1.5 text-xs font-bold no-underline transition-colors sm:text-sm"
             >
-              معاينة حية
+              جرّب كارتك لايف ✨
             </Link>
 
-            {user ? (
+            {user && isStaff ? (
               <div className="flex items-center gap-1.5 border-s border-brand-800/15 ps-2">
                 <Link to="/studio">
-                  <Button size="sm">استوديو التنفيذ ✨</Button>
+                  <Button size="sm">استوديو التنفيذ</Button>
                 </Link>
-                {role === 'admin' && (
+                {profile?.role === 'admin' && (
                   <Link to="/admin">
                     <Button variant="secondary" size="sm">
                       الإدارة
@@ -81,21 +78,14 @@ export function AppShell({ children }: AppShellProps) {
                 </Button>
               </div>
             ) : (
-              <div className="flex items-center gap-1.5">
-                <a
-                  href={ORDER_WHATSAPP_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-4 py-2 text-xs font-bold text-white no-underline shadow-xs hover:bg-emerald-800"
-                >
-                  اطلب عبر واتساب 💬
-                </a>
-                <Link to="/studio" title="دخول المصمم لتنفيذ الدعوات">
-                  <Button variant="secondary" size="sm">
-                    لوحة المصمم
-                  </Button>
-                </Link>
-              </div>
+              <a
+                href={ORDER_WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-4 py-2 text-xs font-bold text-white no-underline shadow-xs transition-colors hover:bg-emerald-800"
+              >
+                اطلب دعوتك واتساب 💬
+              </a>
             )}
           </nav>
         </div>
@@ -109,10 +99,13 @@ export function AppShell({ children }: AppShellProps) {
             © {new Date().getFullYear()} منصة فرحتنا — لتصميم وتنفيذ الدعوات الرقمية الفاخرة
           </p>
           <div className="flex flex-wrap items-center gap-4">
+            <Link to="/try" className="font-bold text-brand-800 no-underline hover:underline">
+              جرّب كارتك بالاسم والألوان ✨
+            </Link>
             <Link
               to="/demo/$tpl"
-              params={{ tpl: 'minimalism-v3-dark-red' }}
-              className="hover:text-brand-800"
+              params={{ tpl: 'royal-lanterns-velvet' }}
+              className="no-underline hover:text-brand-800"
             >
               معاينة النماذج
             </Link>
@@ -120,13 +113,10 @@ export function AppShell({ children }: AppShellProps) {
               href={ORDER_WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-bold text-emerald-800 hover:underline"
+              className="font-bold text-emerald-800 no-underline hover:underline"
             >
-              تواصل واتساب للطلب
+              تواصل واتساب للطلب 💬
             </a>
-            <Link to="/studio" className="hover:text-brand-800">
-              استوديو التنفيذ
-            </Link>
           </div>
         </div>
       </footer>
