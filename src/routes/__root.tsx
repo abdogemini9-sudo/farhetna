@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
 import {
   HeadContent,
   Link,
@@ -17,24 +17,28 @@ export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+      { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
       { name: 'theme-color', content: '#511419' },
-      { title: 'فرحتنا | منصة الدعوات الرقمية المصرية' },
+      { name: 'mobile-web-app-capable', content: 'yes' },
+      { name: 'apple-mobile-web-app-capable', content: 'yes' },
+      { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
+      { name: 'apple-mobile-web-app-title', content: 'فرحتنا' },
+      { title: 'فرحتنا | منصة الدعوات الرقمية الفاخرة' },
       {
         name: 'description',
         content:
-          'منصة فرحتنا — صمّم دعوة فرحك أو خطوبتك الرقمية بفخامة الظرف الملكي مع تأكيد الحضور ومشاركة واتساب وكود QR.',
+          'منصة فرحتنا — نصمّم وننفّذ دعوة فرحك أو خطوبتك الرقمية بفخامة الظرف الملكي واستيكر الزغروطة وكود QR.',
       },
       { property: 'og:type', content: 'website' },
-      { property: 'og:title', content: 'فرحتنا | منصة الدعوات الرقمية المصرية' },
+      { property: 'og:title', content: 'فرحتنا | منصة الدعوات الرقمية الفاخرة' },
       {
         property: 'og:description',
         content:
-          'صمّم دعوة فرحك الرقمية بفخامة الظرف الملكي باسم كل ضيف مع خريطة القاعة وتأكيد الحضور الفوري.',
+          'نصمّم وننفّذ دعوة فرحك الرقمية بفخامة الظرف الملكي مع استيكر الزغروطة وخريطة القاعة وتأكيد الحضور.',
       },
-      { property: 'og:image', content: '/og-image.jpg' },
+      { property: 'og:image', content: '/royal-card/showcase-hero-card.webp' },
       { name: 'twitter:card', content: 'summary_large_image' },
-      { name: 'twitter:image', content: '/og-image.jpg' },
+      { name: 'twitter:image', content: '/royal-card/showcase-hero-card.webp' },
     ],
     links: [
       { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
@@ -73,6 +77,14 @@ function RootLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isFullBleed =
     pathname.startsWith('/i/') || pathname.startsWith('/demo/') || pathname.startsWith('/s/');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+      void navigator.serviceWorker.register('/sw.js').catch(() => {
+        // Ignore registration errors in restricted contexts
+      });
+    }
+  }, []);
 
   return (
     <RootDocument>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { getRoyalColorTheme, type RoyalColorTheme } from './colorThemes';
 import type { PublicInvitationPayload } from './service';
 
 const PETALS = [
@@ -13,10 +14,19 @@ const PETALS = [
 const STATIC_WAVE = [28, 45, 72, 52, 92, 64, 100, 74, 86, 56, 78, 42, 60, 34];
 
 /**
- * Isolated 1-second royal burgundy-gold countdown ribbon so parent forms never re-render.
+ * Isolated 1-second royal countdown ribbon so parent forms never re-render.
  */
-export function RoyalCountdownRibbon({ dateStr, en }: { dateStr: string; en: boolean }) {
+export function RoyalCountdownRibbon({
+  dateStr,
+  en,
+  palette,
+}: {
+  dateStr: string;
+  en: boolean;
+  palette?: RoyalColorTheme;
+}) {
   const [now, setNow] = useState(() => Date.now());
+  const pal = palette ?? getRoyalColorTheme();
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
@@ -33,7 +43,13 @@ export function RoyalCountdownRibbon({ dateStr, en }: { dateStr: string; en: boo
   const seconds = Math.floor((diff % 60000) / 1000);
 
   return (
-    <div className="mx-auto mt-4 max-w-[340px] rounded-[26px] border-2 border-[#D4AF62] bg-gradient-to-b from-[#660F1D] to-[#420710] px-4 py-2.5 text-[#FFF8EB] shadow-[0_8px_20px_rgba(66,7,16,0.28)]">
+    <div
+      className="mx-auto mt-4 max-w-[340px] rounded-[26px] border-2 px-4 py-2.5 text-[#FFF8EB] shadow-[0_8px_20px_rgba(0,0,0,0.28)]"
+      style={{
+        borderColor: pal.gold,
+        background: `linear-gradient(180deg, ${pal.accent} 0%, ${pal.accentDark} 100%)`,
+      }}
+    >
       <div className="flex items-center justify-center gap-1.5 text-[11px] font-bold text-[#F3D79B]">
         <span>{en ? 'Time Until Celebration' : 'متبقي على الحفل'}</span>
         <span aria-hidden="true">⏳</span>
@@ -64,25 +80,32 @@ export function RoyalMusicBar({
   onToggle,
   en,
   compact = false,
+  palette,
 }: {
   isPlaying: boolean;
   onToggle: () => void;
   en: boolean;
   compact?: boolean;
+  palette?: RoyalColorTheme;
 }) {
+  const pal = palette ?? getRoyalColorTheme();
   return (
     <button
       type="button"
       onClick={onToggle}
       aria-label={isPlaying ? 'إيقاف الصوت' : 'استمع للموسيقى والزغروطة'}
-      className={`mx-auto inline-flex cursor-pointer items-center gap-3 rounded-full border border-[#D4AF62] bg-[#FFF8EB]/95 shadow-sm transition hover:scale-[1.02] active:scale-95 ${
+      className={`mx-auto inline-flex cursor-pointer items-center gap-3 rounded-full border bg-[#FFF8EB]/95 shadow-sm transition hover:scale-[1.02] active:scale-95 ${
         compact ? 'px-3.5 py-1.5 text-xs' : 'mt-3.5 px-4 py-2 text-xs'
       }`}
+      style={{ borderColor: pal.gold }}
     >
-      <span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-[#E7BF6C] to-[#B07E2D] text-sm text-[#3F0E13] shadow-inner">
+      <span
+        className="grid h-8 w-8 place-items-center rounded-full text-sm text-[#3F0E13] shadow-inner"
+        style={{ background: `linear-gradient(135deg, #F0CE82, ${pal.gold})` }}
+      >
         {isPlaying ? '⏸' : '🎵'}
       </span>
-      <span className="font-extrabold text-[#5A0E19]">
+      <span className="font-extrabold" style={{ color: pal.accent }}>
         {isPlaying
           ? en
             ? 'Playing Music...'
@@ -97,11 +120,12 @@ export function RoyalMusicBar({
             key={i}
             style={{
               height: `${h}%`,
+              background: `linear-gradient(to top, ${pal.accent}, ${pal.gold})`,
               animation: isPlaying
                 ? `royalWave 0.65s ease-in-out ${(i % 5) * 0.11}s infinite alternate`
                 : 'none',
             }}
-            className="w-[2.5px] rounded-full bg-gradient-to-t from-[#660F1D] to-[#C89F5C]"
+            className="w-[2.5px] rounded-full"
           />
         ))}
       </span>
@@ -123,7 +147,7 @@ interface RoyalEnvelopeProps {
 }
 
 /**
- * Full-screen Royal Egyptian Lanterns & Velvet Envelope cover matching the flagship luxury card design.
+ * Full-screen Royal Egyptian Lanterns & Velvet Envelope cover supporting all 14 luxury palettes.
  */
 export function RoyalLanternsEnvelopeCover({
   invitation,
@@ -138,6 +162,7 @@ export function RoyalLanternsEnvelopeCover({
   onOpenEnvelope,
 }: RoyalEnvelopeProps) {
   const { content, event, guest } = invitation;
+  const pal = getRoyalColorTheme(content.colorThemeId);
   const [opening, setOpening] = useState(false);
 
   const dateLine = event.starts_at
@@ -166,9 +191,7 @@ export function RoyalLanternsEnvelopeCover({
   return (
     <div
       className="fixed inset-0 z-50 overflow-y-auto px-3 py-4 sm:py-6"
-      style={{
-        background: 'radial-gradient(circle at 50% 15%, #5C111E 0%, #34070E 65%, #1E0308 100%)',
-      }}
+      style={{ background: pal.outerBg }}
     >
       <style>{`
         @keyframes petalFall {
@@ -195,14 +218,22 @@ export function RoyalLanternsEnvelopeCover({
 
       <div className="mx-auto flex min-h-full max-w-[440px] items-center justify-center">
         <div
-          className={`relative w-full overflow-hidden rounded-[28px] border-[3px] border-[#D4AF62] bg-gradient-to-b from-[#FAF0E0] via-[#F7E3C6] to-[#F3D8B4] text-center shadow-[0_28px_70px_rgba(0,0,0,0.55)] ${
+          className={`relative w-full overflow-hidden rounded-[28px] border-[3px] text-center shadow-[0_28px_70px_rgba(0,0,0,0.55)] ${
             opening ? 'royal-opening' : ''
           }`}
+          style={{
+            borderColor: pal.gold,
+            background: `linear-gradient(180deg, ${pal.cardTop} 0%, ${pal.cardBottom} 100%)`,
+            color: pal.text,
+          }}
         >
-          {/* Inner thin metallic gold frame */}
-          <div className="pointer-events-none absolute inset-2 z-20 rounded-[22px] border border-[#C89F5C]/70" />
+          {/* Inner thin metallic frame */}
+          <div
+            className="pointer-events-none absolute inset-2 z-20 rounded-[22px] border"
+            style={{ borderColor: `${pal.gold}b0` }}
+          />
 
-          {/* Falling crimson rose petals */}
+          {/* Falling rose petals */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 z-20 overflow-hidden"
@@ -216,7 +247,7 @@ export function RoyalLanternsEnvelopeCover({
                   width: p.size,
                   height: p.size * 0.72,
                   borderRadius: '70% 30% 60% 40%',
-                  background: 'linear-gradient(135deg, #D42E46, #8A0F22)',
+                  background: `linear-gradient(135deg, ${pal.accent}, ${pal.gold})`,
                   animation: `petalFall ${p.dur} linear ${p.delay} infinite`,
                 }}
                 className="absolute shadow-xs"
@@ -224,8 +255,11 @@ export function RoyalLanternsEnvelopeCover({
             ))}
           </div>
 
-          {/* Top Hero: Glowing Lanterns, Burgundy Drapes, Roses & Couple */}
-          <div className="relative w-full overflow-hidden bg-[#3B0A12]">
+          {/* Top Hero: Glowing Lanterns, Drapes, Roses & Couple */}
+          <div
+            className="relative w-full overflow-hidden"
+            style={{ backgroundColor: pal.accentDark }}
+          >
             {content.photoUrl ? (
               <div className="relative h-64 w-full overflow-hidden">
                 <img
@@ -236,12 +270,14 @@ export function RoyalLanternsEnvelopeCover({
                 <div
                   className="absolute inset-0"
                   style={{
-                    background:
-                      'linear-gradient(180deg, rgba(58,9,17,0.72) 0%, rgba(58,9,17,0.12) 45%, rgba(247,227,198,0.95) 100%)',
+                    background: `linear-gradient(180deg, ${pal.accentDark}bb 0%, transparent 45%, ${pal.cardTop}f2 100%)`,
                   }}
                 />
                 <div className="absolute inset-x-0 top-3 text-center">
-                  <span className="inline-block rounded-full border border-[#D4AF62]/70 bg-[#4A0B15]/80 px-4 py-1 text-xs font-extrabold text-[#FFE5A8] backdrop-blur-xs">
+                  <span
+                    className="inline-block rounded-full border px-4 py-1 text-xs font-extrabold text-[#FFE5A8] backdrop-blur-xs"
+                    style={{ borderColor: `${pal.gold}b0`, backgroundColor: `${pal.accent}cc` }}
+                  >
                     ♥ {en ? 'Special Invitation' : 'دعوة خاصة'} ♥
                   </span>
                 </div>
@@ -253,7 +289,13 @@ export function RoyalLanternsEnvelopeCover({
                   alt="دعوة زفاف ملكية — فوانيس ذهبية وعريس وعروسة"
                   className="block h-auto w-full object-cover"
                 />
-                {/* Soft golden glow pulsing over the two hanging lanterns */}
+                {pal.id !== 'royal-burgundy' && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 mix-blend-color opacity-45"
+                    style={{ backgroundColor: pal.accent }}
+                  />
+                )}
                 <span
                   aria-hidden="true"
                   style={{
@@ -284,7 +326,7 @@ export function RoyalLanternsEnvelopeCover({
             )}
           </div>
 
-          {/* Interactive V-Fold Cream Envelope + Glossy Double-Heart Wax Seal */}
+          {/* Interactive V-Fold Envelope + Glossy Double-Heart Wax Seal */}
           <div className="relative z-10 -mt-7">
             <svg
               viewBox="0 0 440 72"
@@ -292,29 +334,23 @@ export function RoyalLanternsEnvelopeCover({
               preserveAspectRatio="none"
               aria-hidden="true"
             >
-              <defs>
-                <linearGradient id="envCream" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#F5DEC0" />
-                  <stop offset="100%" stopColor="#F7E3C6" />
-                </linearGradient>
-              </defs>
-              {/* Left & Right envelope side folds */}
-              <polygon points="0,0 220,56 0,72" fill="#E9CBA5" />
-              <polygon points="440,0 220,56 440,72" fill="#E9CBA5" />
-              {/* Front envelope body */}
-              <polygon points="0,72 220,38 440,72" fill="url(#envCream)" />
-              {/* Gold trim lines along V-fold */}
-              <polyline points="0,2 220,56 440,2" fill="none" stroke="#C89F5C" strokeWidth="2.4" />
+              <polygon points="0,0 220,56 0,72" fill={pal.envelopeFold} />
+              <polygon points="440,0 220,56 440,72" fill={pal.envelopeFold} />
+              <polygon points="0,72 220,38 440,72" fill={pal.cardTop} />
+              <polyline points="0,2 220,56 440,2" fill="none" stroke={pal.gold} strokeWidth="2.4" />
             </svg>
 
-            {/* Glossy Ruby Double-Heart Wax Seal (tappable to open!) */}
             <button
               type="button"
               onClick={triggerOpen}
               aria-label={en ? 'Break Wax Seal & Open Invitation' : 'افتح ختم الشمع والدعوة'}
-              className={`absolute left-1/2 top-4 -translate-x-1/2 cursor-pointer rounded-full border-2 border-[#E5C175] bg-gradient-to-br from-[#A61B2E] via-[#7A0E1E] to-[#4A0610] p-3 text-[#FFE4A3] shadow-[0_6px_16px_rgba(74,6,16,0.5)] transition-transform duration-300 hover:scale-110 active:scale-95 ${
+              className={`absolute left-1/2 top-4 -translate-x-1/2 cursor-pointer rounded-full border-2 p-3 text-[#FFE4A3] shadow-[0_6px_16px_rgba(0,0,0,0.45)] transition-transform duration-300 hover:scale-110 active:scale-95 ${
                 opening ? 'scale-125 rotate-12 opacity-0' : ''
               }`}
+              style={{
+                borderColor: pal.gold,
+                background: `linear-gradient(135deg, ${pal.accent}, ${pal.accentDark})`,
+              }}
             >
               <span className="block text-lg leading-none">♥♥</span>
             </button>
@@ -322,54 +358,63 @@ export function RoyalLanternsEnvelopeCover({
 
           {/* Card Content Body */}
           <div className="relative z-10 px-5 pb-6 pt-3">
-            {/* VIP Personalized Guest Pill */}
             {guest && (
-              <div className="mx-auto mb-2.5 w-fit rounded-full border border-[#C89F5C]/70 bg-[#FFFDF8]/90 px-4 py-1 text-xs font-extrabold text-[#5A0E19] shadow-xs">
+              <div
+                className="mx-auto mb-2.5 w-fit rounded-full border bg-[#FFFDF8]/90 px-4 py-1 text-xs font-extrabold shadow-xs"
+                style={{ borderColor: `${pal.gold}b0`, color: pal.accent }}
+              >
                 {guest.greeting || (en ? 'Specially Invited' : 'دعوة خاصة لحضرة')}:{' '}
                 <span>{guest.full_name}</span>
               </div>
             )}
 
-            {/* Couple Names */}
             {hasCouple ? (
               <h1
-                className={`text-4xl font-extrabold text-[#5A0E19] sm:text-[42px] ${
-                  namesEn ? 'italic' : ''
-                }`}
-                style={{ fontFamily: coupleFont }}
+                className={`text-4xl font-extrabold sm:text-[42px] ${namesEn ? 'italic' : ''}`}
+                style={{ fontFamily: coupleFont, color: pal.accent }}
                 dir={namesEn ? 'ltr' : 'rtl'}
               >
-                {displayGroom} <span className="text-2xl text-[#A61B2E]">♥</span> {displayBride}
+                {displayGroom} <span className="text-2xl text-rose-700">♥</span> {displayBride}
               </h1>
             ) : (
               <h1
-                className="text-3xl font-extrabold text-[#5A0E19]"
-                style={{ fontFamily: coupleFont }}
+                className="text-3xl font-extrabold"
+                style={{ fontFamily: coupleFont, color: pal.accent }}
               >
                 {event.title}
               </h1>
             )}
 
-            <p className="mt-1.5 text-sm font-bold text-[#4F151D]">
+            <p className="mt-1.5 text-sm font-bold opacity-90">
               {en
                 ? 'Cordially invite you to celebrate their wedding'
                 : 'يشرفان بدعوتكم لحضور حفل زفافهما'}
             </p>
 
-            {/* Ornamental Gold Flourish */}
-            <div className="mx-auto my-3 flex items-center justify-center gap-2 text-[#B8893D]">
-              <span className="h-[1px] w-16 bg-gradient-to-l from-[#C89F5C] to-transparent" />
-              <span className="text-sm">✦</span>
-              <span className="h-[1px] w-16 bg-gradient-to-r from-[#C89F5C] to-transparent" />
+            <div className="mx-auto my-3 flex items-center justify-center gap-2">
+              <span
+                className="h-[1px] w-16"
+                style={{ background: `linear-gradient(to left, ${pal.gold}, transparent)` }}
+              />
+              <span className="text-sm" style={{ color: pal.gold }}>
+                ✦
+              </span>
+              <span
+                className="h-[1px] w-16"
+                style={{ background: `linear-gradient(to right, ${pal.gold}, transparent)` }}
+              />
             </div>
 
-            {/* 3-Column Details Strip (Venue | Date & Time | Dress Code) */}
-            <div className="grid grid-cols-3 items-start divide-x divide-x-reverse divide-[#C89F5C]/60 py-1 text-[11px] font-bold text-[#4A1219] sm:text-xs">
+            {/* 3-Column Details Strip */}
+            <div
+              className="grid grid-cols-3 items-start divide-x divide-x-reverse py-1 text-[11px] font-bold sm:text-xs"
+              style={{ borderColor: `${pal.gold}90` }}
+            >
               <div className="px-1.5">
                 <div className="mb-1 text-base" aria-hidden="true">
                   📍
                 </div>
-                <div className="font-extrabold text-[#5A0E19]">
+                <div className="font-extrabold" style={{ color: pal.accent }}>
                   {event.venue_name || (en ? 'Grand Hall' : 'قاعة الحفل')}
                 </div>
                 {event.venue_address && (
@@ -381,7 +426,7 @@ export function RoyalLanternsEnvelopeCover({
                 <div className="mb-1 text-base" aria-hidden="true">
                   📅
                 </div>
-                <div className="font-extrabold text-[#5A0E19]">
+                <div className="font-extrabold" style={{ color: pal.accent }}>
                   {dateLine || (en ? 'Save the Date' : 'موعد الحفل')}
                 </div>
                 {timeLine && (
@@ -395,43 +440,47 @@ export function RoyalLanternsEnvelopeCover({
                 <div className="mb-1 text-base" aria-hidden="true">
                   🤵
                 </div>
-                <div className="leading-snug text-[#5A0E19]">
+                <div className="leading-snug" style={{ color: pal.accent }}>
                   {content.dressCode ||
                     (en ? 'Formal Attire Requested' : 'برجاء الالتزام بأناقة الحضور')}
                 </div>
               </div>
             </div>
 
-            {/* Ornate Burgundy-Gold Countdown Banner */}
-            {event.starts_at && <RoyalCountdownRibbon dateStr={event.starts_at} en={en} />}
+            {event.starts_at && (
+              <RoyalCountdownRibbon dateStr={event.starts_at} en={en} palette={pal} />
+            )}
 
-            {/* Prominent Ornate CTA: "افتح الدعوة ✉️" */}
             <div className="mt-4">
               <button
                 type="button"
                 onClick={triggerOpen}
-                className="mx-auto inline-flex min-w-[240px] cursor-pointer items-center justify-center gap-2.5 rounded-full border-2 border-[#E3BE72] bg-gradient-to-b from-[#741222] to-[#460812] px-8 py-3 text-base font-extrabold text-[#FFF8EB] shadow-[0_10px_24px_rgba(70,8,18,0.4)] transition hover:scale-[1.03] hover:brightness-110 active:scale-95"
+                className="mx-auto inline-flex min-w-[240px] cursor-pointer items-center justify-center gap-2.5 rounded-full border-2 px-8 py-3 text-base font-extrabold text-[#FFF8EB] shadow-[0_10px_24px_rgba(0,0,0,0.35)] transition hover:scale-[1.03] hover:brightness-110 active:scale-95"
+                style={{
+                  borderColor: pal.gold,
+                  background: `linear-gradient(180deg, ${pal.accent} 0%, ${pal.accentDark} 100%)`,
+                }}
               >
                 <span aria-hidden="true">✉️</span>
                 <span>{en ? 'Open Invitation' : 'افتح الدعوة'}</span>
               </button>
             </div>
 
-            {/* Built-in Interactive Music / Zaghroota Waveform Player */}
-            <RoyalMusicBar isPlaying={isPlaying} onToggle={onToggleAudio} en={en} />
+            <RoyalMusicBar isPlaying={isPlaying} onToggle={onToggleAudio} en={en} palette={pal} />
 
-            {/* Closing Footer */}
-            <p className="mt-4 flex items-center justify-center gap-2 text-xs font-extrabold text-[#5A0E19]">
-              <span className="h-[1px] w-8 bg-[#C89F5C]/70" />
+            <p
+              className="mt-4 flex items-center justify-center gap-2 text-xs font-extrabold"
+              style={{ color: pal.accent }}
+            >
+              <span className="h-[1px] w-8" style={{ backgroundColor: `${pal.gold}aa` }} />
               <span>
                 {content.closingText ||
                   (en ? 'Your presence is the secret of our joy ♥' : 'وجودكم .. سر سعادتنا ♥')}
               </span>
-              <span className="h-[1px] w-8 bg-[#C89F5C]/70" />
+              <span className="h-[1px] w-8" style={{ backgroundColor: `${pal.gold}aa` }} />
             </p>
           </div>
 
-          {/* Bottom Corner Rose Bouquets */}
           <img
             src="/royal-card/corner-roses-bl.webp"
             alt=""

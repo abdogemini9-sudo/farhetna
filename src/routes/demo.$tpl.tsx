@@ -50,9 +50,9 @@ function DemoTemplatePage() {
       message: en
         ? 'Together with their families, joyfully invite you to celebrate their wedding day.'
         : 'يسعدنا ويشرفنا دعوتكم لحضور حفل زفاف نجليهما\nوسط الأهل والأحباب، وبحضوركم تكتمل فرحتنا',
-      closingText: en
-        ? 'Your presence would be the greatest gift we could receive!'
-        : 'حضوركم هو أجمل هدية لنا.. بارك الله لنا ولكم!',
+      dressCode: en ? 'Formal Wedding Attire' : 'برجاء الالتزام بأناقة الحضور',
+      soundEffect: 'zaghroota',
+      closingText: en ? 'Your presence is the secret of our joy ♥' : 'وجودكم .. سر سعادتنا ♥',
       envelopeEnabled: true,
     },
     guest: {

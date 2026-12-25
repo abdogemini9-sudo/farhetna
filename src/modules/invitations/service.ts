@@ -35,6 +35,7 @@ export interface InvitationContent {
   subtitle?: string;
   message?: string;
   dressCode?: string;
+  colorThemeId?: string;
   closingText?: string;
   photoUrl?: string;
   audioUrl?: string;
@@ -100,6 +101,7 @@ export const createInvitationSchema = z.object({
   brideParents: z.string().trim().max(120).optional().or(z.literal('')),
   message: z.string().trim().max(600).optional().or(z.literal('')),
   dressCode: z.string().trim().max(120).optional().or(z.literal('')),
+  colorThemeId: z.string().trim().max(40).optional().or(z.literal('')),
   closingText: z.string().trim().max(240).optional().or(z.literal('')),
   photoUrl: z.string().trim().optional().or(z.literal('')),
   audioUrl: z.string().trim().optional().or(z.literal('')),
@@ -167,6 +169,7 @@ export async function createInvitation(
     dressCode:
       parsed.data.dressCode ||
       (parsed.data.lang === 'en' ? 'Formal Wedding Attire' : 'برجاء الالتزام بأناقة الحضور'),
+    colorThemeId: parsed.data.colorThemeId || 'royal-burgundy',
     photoUrl: parsed.data.photoUrl || '',
     audioUrl: parsed.data.audioUrl || '',
     soundEffect: parsed.data.soundEffect,

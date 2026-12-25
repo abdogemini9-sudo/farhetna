@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { getPublicInvitationBySlug } from '@/modules/invitations';
+import { getPublicInvitationBySlug, getRoyalColorTheme } from '@/modules/invitations';
 
 export const Route = createFileRoute('/s/$slug')({
   validateSearch: (search: Record<string, unknown>): { g?: string; url?: string } => ({
@@ -40,7 +40,7 @@ export const Route = createFileRoute('/s/$slug')({
         { name: 'twitter:title', content: title },
         { name: 'twitter:description', content: description },
         { name: 'twitter:image', content: ogImage },
-        { name: 'theme-color', content: '#511419' },
+        { name: 'theme-color', content: getRoyalColorTheme(inv?.content.colorThemeId).accent },
       ],
       links: [
         {
@@ -91,6 +91,8 @@ function InteractiveSoundStickerPage() {
       return Math.round(18 + dist * 28);
     }),
   );
+
+  const pal = getRoyalColorTheme(data?.content.colorThemeId);
 
   const coupleTitle =
     data?.content.groomName && data?.content.brideName
@@ -149,10 +151,11 @@ function InteractiveSoundStickerPage() {
   }, []);
 
   useEffect(() => {
+    const audioEl = audioRef.current;
     return () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-      if (audioRef.current) {
-        audioRef.current.pause();
+      if (audioEl) {
+        audioEl.pause();
       }
     };
   }, []);
@@ -225,7 +228,7 @@ function InteractiveSoundStickerPage() {
       dir="rtl"
       className="relative flex min-h-screen flex-col items-center justify-center overflow-x-clip px-4 py-8"
       style={{
-        background: 'radial-gradient(circle at 50% 15%, #FFF9EF 0%, #F7E8D2 55%, #EAD2B0 100%)',
+        background: `radial-gradient(circle at 50% 15%, ${pal.cardTop} 0%, ${pal.cardBottom} 58%, ${pal.envelopeFold} 100%)`,
       }}
     >
       {/* Inline Keyframes for synchronized sticker motion */}
@@ -284,15 +287,29 @@ function InteractiveSoundStickerPage() {
       </audio>
 
       {/* Main Luxury Egyptian Wedding Frame */}
-      <div className="relative w-full max-w-md rounded-[32px] border-2 border-[#C89F5C]/70 bg-[#FFFDF8]/92 px-5 py-6 text-center shadow-[0_24px_64px_rgba(81,20,25,0.18)] backdrop-blur-sm">
+      <div
+        className="relative w-full max-w-md rounded-[32px] border-2 bg-[#FFFDF8]/92 px-5 py-6 text-center shadow-[0_24px_64px_rgba(30,10,14,0.18)] backdrop-blur-sm"
+        style={{ borderColor: `${pal.gold}b3` }}
+      >
         {/* Top Ornamental Header ("دعوة خاصة" inspired by luxury Egyptian wedding card) */}
-        <div className="mb-1 flex items-center justify-center gap-2 text-xs font-extrabold tracking-wide text-[#7A1E28]">
-          <span className="h-[1px] w-10 bg-gradient-to-l from-[#C89F5C] to-transparent" />
+        <div
+          className="mb-1 flex items-center justify-center gap-2 text-xs font-extrabold tracking-wide"
+          style={{ color: pal.accent }}
+        >
+          <span
+            className="h-[1px] w-10"
+            style={{ background: `linear-gradient(to left, ${pal.gold}, transparent)` }}
+          />
           <span>♥ دعوة خاصة ♥</span>
-          <span className="h-[1px] w-10 bg-gradient-to-r from-[#C89F5C] to-transparent" />
+          <span
+            className="h-[1px] w-10"
+            style={{ background: `linear-gradient(to right, ${pal.gold}, transparent)` }}
+          />
         </div>
 
-        <h1 className="font-serif text-2xl font-bold text-[#511419] sm:text-3xl">{coupleTitle}</h1>
+        <h1 className="font-serif text-2xl font-bold sm:text-3xl" style={{ color: pal.accentDark }}>
+          {coupleTitle}
+        </h1>
         <p className="mt-1 text-xs font-semibold text-stone-600">
           {isPlaying
             ? '🎶 ألف مبروك يا عروسة! الفرحة شغالة الآن...'
@@ -324,7 +341,7 @@ function InteractiveSoundStickerPage() {
                       top: '8%',
                       width: c.size,
                       height: c.size * 0.65,
-                      backgroundColor: c.color,
+                      backgroundColor: idx % 2 === 0 ? pal.gold : c.color,
                       animation: `confettiFall 1.7s ease-out ${c.delay} forwards`,
                     }}
                     className="absolute rounded-sm shadow-xs"
@@ -361,8 +378,9 @@ function InteractiveSoundStickerPage() {
                     left: '22%',
                     top: '22%',
                     animation: 'floatHeart 2s ease-out 0.9s infinite',
+                    color: pal.gold,
                   }}
-                  className="absolute text-sm text-[#C89F5C]"
+                  className="absolute text-sm"
                 >
                   ✨
                 </span>
@@ -371,8 +389,9 @@ function InteractiveSoundStickerPage() {
                     right: '20%',
                     top: '20%',
                     animation: 'floatHeart 2s ease-out 1.2s infinite',
+                    color: pal.gold,
                   }}
-                  className="absolute text-sm text-[#C89F5C]"
+                  className="absolute text-sm"
                 >
                   ✨
                 </span>
@@ -425,7 +444,13 @@ function InteractiveSoundStickerPage() {
               />
 
               {/* Personalized Real Couple Names Ribbon fused onto the 3D Sticker */}
-              <div className="pointer-events-none relative z-20 mx-auto -mt-5 w-fit max-w-[90%] rounded-full border-2 border-[#E7C274] bg-gradient-to-b from-[#6B1220] to-[#420710] px-5 py-1 shadow-[0_6px_16px_rgba(66,7,16,0.38)]">
+              <div
+                className="pointer-events-none relative z-20 mx-auto -mt-5 w-fit max-w-[90%] rounded-full border-2 px-5 py-1 shadow-[0_6px_16px_rgba(30,10,14,0.38)]"
+                style={{
+                  borderColor: pal.gold,
+                  background: `linear-gradient(180deg, ${pal.accent}, ${pal.accentDark})`,
+                }}
+              >
                 <span
                   className="block text-base font-extrabold tracking-wide text-[#FFE9B2] sm:text-lg"
                   style={{ fontFamily: "'Aref Ruqaa', 'Amiri', serif" }}
@@ -436,11 +461,18 @@ function InteractiveSoundStickerPage() {
             </div>
 
             {/* Real Live Audio-Reactive Sound-Wave Bar */}
-            <div className="mx-auto mt-2.5 flex w-fit items-center gap-3 rounded-full border-2 border-[#C89F5C] bg-[#FFF8EB] px-4 py-2 shadow-md">
+            <div
+              className="mx-auto mt-2.5 flex w-fit items-center gap-3 rounded-full border-2 bg-[#FFF8EB] px-4 py-2 shadow-md"
+              style={{ borderColor: pal.gold }}
+            >
               <span
-                className={`flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#E6BD6A] to-[#B68232] text-sm font-black text-[#3F0E13] shadow-inner transition-transform ${
+                className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-black shadow-inner transition-transform ${
                   isPlaying ? 'scale-105' : ''
                 }`}
+                style={{
+                  background: `linear-gradient(135deg, ${pal.gold}, #B68232)`,
+                  color: pal.accentDark,
+                }}
               >
                 {isPlaying ? '🔊' : '▶'}
               </span>
@@ -448,8 +480,11 @@ function InteractiveSoundStickerPage() {
                 {bars.map((h, i) => (
                   <span
                     key={i}
-                    style={{ height: `${Math.max(18, Math.min(100, h))}%` }}
-                    className="w-[3px] rounded-full bg-gradient-to-t from-[#511419] to-[#C89F5C] transition-[height] duration-75"
+                    style={{
+                      height: `${Math.max(18, Math.min(100, h))}%`,
+                      background: `linear-gradient(to top, ${pal.accent}, ${pal.gold})`,
+                    }}
+                    className="w-[3px] rounded-full transition-[height] duration-75"
                   />
                 ))}
               </div>
@@ -461,7 +496,8 @@ function InteractiveSoundStickerPage() {
             <button
               type="button"
               onClick={() => void triggerStickerAudio()}
-              className="rounded-full border border-[#C89F5C]/60 bg-white px-3.5 py-1.5 text-xs font-bold text-[#511419] shadow-xs transition hover:bg-[#FFF7EB]"
+              className="rounded-full border bg-white px-3.5 py-1.5 text-xs font-bold shadow-xs transition hover:bg-[#FFF7EB]"
+              style={{ borderColor: `${pal.gold}99`, color: pal.accentDark }}
             >
               {isPlaying ? '🔄 إعادة الصوت' : '🔊 تشغيل التهنئة'}
             </button>
@@ -487,7 +523,11 @@ function InteractiveSoundStickerPage() {
           {safeExternalUrl ? (
             <a
               href={safeExternalUrl}
-              className="flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#D9AF62] bg-gradient-to-b from-[#6B1822] to-[#470E14] px-6 py-3.5 text-base font-extrabold text-[#FFF8EB] no-underline shadow-[0_10px_24px_rgba(81,20,25,0.3)] transition hover:brightness-110 active:scale-[0.98]"
+              className="flex w-full items-center justify-center gap-2 rounded-full border-2 px-6 py-3.5 text-base font-extrabold text-[#FFF8EB] no-underline shadow-[0_10px_24px_rgba(30,10,14,0.3)] transition hover:brightness-110 active:scale-[0.98]"
+              style={{
+                borderColor: pal.gold,
+                background: `linear-gradient(180deg, ${pal.accent}, ${pal.accentDark})`,
+              }}
             >
               <span>افتح كارت الدعوة 💌</span>
             </a>
@@ -495,7 +535,11 @@ function InteractiveSoundStickerPage() {
             <Link
               to="/demo/$tpl"
               params={{ tpl: 'royal-lanterns-velvet' }}
-              className="flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#D9AF62] bg-gradient-to-b from-[#6B1822] to-[#470E14] px-6 py-3.5 text-base font-extrabold text-[#FFF8EB] no-underline shadow-[0_10px_24px_rgba(81,20,25,0.3)] transition hover:brightness-110 active:scale-[0.98]"
+              className="flex w-full items-center justify-center gap-2 rounded-full border-2 px-6 py-3.5 text-base font-extrabold text-[#FFF8EB] no-underline shadow-[0_10px_24px_rgba(30,10,14,0.3)] transition hover:brightness-110 active:scale-[0.98]"
+              style={{
+                borderColor: pal.gold,
+                background: `linear-gradient(180deg, ${pal.accent}, ${pal.accentDark})`,
+              }}
             >
               <span>افتح كارت الدعوة 💌</span>
             </Link>
@@ -504,7 +548,11 @@ function InteractiveSoundStickerPage() {
               to="/i/$slug"
               params={{ slug }}
               search={g ? { g } : {}}
-              className="flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#D9AF62] bg-gradient-to-b from-[#6B1822] to-[#470E14] px-6 py-3.5 text-base font-extrabold text-[#FFF8EB] no-underline shadow-[0_10px_24px_rgba(81,20,25,0.3)] transition hover:brightness-110 active:scale-[0.98]"
+              className="flex w-full items-center justify-center gap-2 rounded-full border-2 px-6 py-3.5 text-base font-extrabold text-[#FFF8EB] no-underline shadow-[0_10px_24px_rgba(30,10,14,0.3)] transition hover:brightness-110 active:scale-[0.98]"
+              style={{
+                borderColor: pal.gold,
+                background: `linear-gradient(180deg, ${pal.accent}, ${pal.accentDark})`,
+              }}
             >
               <span>افتح كارت الدعوة 💌</span>
             </Link>
@@ -521,7 +569,7 @@ function InteractiveSoundStickerPage() {
           </a>
         </div>
 
-        <p className="mt-4 text-[11px] font-semibold text-[#7A1E28]/75">
+        <p className="mt-4 text-[11px] font-semibold opacity-75" style={{ color: pal.accent }}>
           وجودكم .. سر سعادتنا ♥ • فرحتنا
         </p>
       </div>

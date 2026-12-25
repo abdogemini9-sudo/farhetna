@@ -11,6 +11,7 @@ export const INVITATIONS_MODULE: DomainModuleDescriptor = {
 };
 
 export { PublicInvitationView } from './PublicInvitationView';
+export { getRoyalColorTheme, ROYAL_COLOR_THEMES, type RoyalColorTheme } from './colorThemes';
 export {
   createInvitation,
   createInvitationSchema,

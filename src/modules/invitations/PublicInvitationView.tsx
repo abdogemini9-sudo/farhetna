@@ -7,6 +7,7 @@ import {
   RoyalLanternsEnvelopeCover,
   RoyalMusicBar,
 } from './RoyalLanternsCard';
+import { getRoyalColorTheme } from './colorThemes';
 import type { PublicInvitationPayload } from './service';
 
 interface Props {
@@ -345,11 +346,12 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
   const isArchedVelvet = layoutStyle === 'arched-velvet';
   const isArchedMinimal = layoutStyle === 'arched-minimal';
 
-  const accent = template.theme.accent ?? '#511419';
-  const gold = template.theme.gold ?? '#C89F5C';
-  const bg = template.theme.bg ?? '#FFF7EB';
-  const surface = template.theme.surface ?? '#FFFDF9';
-  const fg = template.theme.fg ?? '#3d1518';
+  const royalPalette = getRoyalColorTheme(content.colorThemeId);
+  const accent = isRoyalLanterns ? royalPalette.accent : (template.theme.accent ?? '#511419');
+  const gold = isRoyalLanterns ? royalPalette.gold : (template.theme.gold ?? '#C89F5C');
+  const bg = isRoyalLanterns ? royalPalette.cardBottom : (template.theme.bg ?? '#FFF7EB');
+  const surface = isRoyalLanterns ? royalPalette.cardTop : (template.theme.surface ?? '#FFFDF9');
+  const fg = isRoyalLanterns ? royalPalette.text : (template.theme.fg ?? '#3d1518');
 
   const coupleFont = namesEn
     ? "'Cormorant Garamond', Georgia, serif"
@@ -489,7 +491,7 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
       className="min-h-screen px-4 py-8 sm:py-12"
       style={{
         background: isRoyalLanterns
-          ? 'radial-gradient(circle at 50% 0%, #66101E 0%, #3E0811 55%, #23040A 100%)'
+          ? royalPalette.outerBg
           : isArchedVelvet
             ? `radial-gradient(circle at 50% 10%, #5c161d 0%, ${bg} 55%, #2b070b 100%)`
             : bg,
@@ -593,7 +595,13 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
         {/* Persistent Compact Music / Zaghroota Bar when Opened */}
         {opened && (content.soundEffect !== 'none' || Boolean(content.audioUrl)) && (
           <div className="flex justify-center">
-            <RoyalMusicBar isPlaying={audioPlaying} onToggle={toggleAudio} en={en} compact />
+            <RoyalMusicBar
+              isPlaying={audioPlaying}
+              onToggle={toggleAudio}
+              en={en}
+              compact
+              palette={royalPalette}
+            />
           </div>
         )}
 
@@ -672,7 +680,7 @@ export function PublicInvitationView({ invitation, guestCode, demoMode = false }
           )}
 
           {isRoyalLanterns && event.starts_at && (
-            <RoyalCountdownRibbon dateStr={event.starts_at} en={en} />
+            <RoyalCountdownRibbon dateStr={event.starts_at} en={en} palette={royalPalette} />
           )}
         </InvitationSheet>
 

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
+import { InstallAppButton } from '@/components/pwa/InstallAppButton';
 import { BrandLogo, Button } from '@/components/ui';
 import { useAuth } from '@/modules/auth';
 
@@ -61,6 +62,8 @@ export function AppShell({ children }: AppShellProps) {
               جرّب كارتك لايف ✨
             </Link>
 
+            <InstallAppButton variant="header" />
+
             {user && isStaff ? (
               <div className="flex items-center gap-1.5 border-s border-brand-800/15 ps-2">
                 <Link to="/studio">
@@ -93,7 +96,7 @@ export function AppShell({ children }: AppShellProps) {
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">{children}</main>
 
-      <footer className="border-t border-brand-800/10 bg-ivory-100/80">
+      <footer className="border-t border-brand-800/10 bg-ivory-100/80 pb-20 sm:pb-0">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-xs text-stone-600 sm:px-6">
           <p className="font-bold text-brand-900">
             © {new Date().getFullYear()} منصة فرحتنا — لتصميم وتنفيذ الدعوات الرقمية الفاخرة
@@ -102,6 +105,7 @@ export function AppShell({ children }: AppShellProps) {
             <Link to="/try" className="font-bold text-brand-800 no-underline hover:underline">
               جرّب كارتك بالاسم والألوان ✨
             </Link>
+            <InstallAppButton variant="footer" />
             <Link
               to="/demo/$tpl"
               params={{ tpl: 'royal-lanterns-velvet' }}
@@ -120,6 +124,8 @@ export function AppShell({ children }: AppShellProps) {
           </div>
         </div>
       </footer>
+
+      <InstallAppButton variant="banner" />
     </div>
   );
 }

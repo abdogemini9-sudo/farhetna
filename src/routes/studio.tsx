@@ -6,8 +6,10 @@ import { useAuth } from '@/modules/auth';
 import { createEvent, EVENT_CATEGORY_LABELS, listMyEvents, type EventRow } from '@/modules/events';
 import {
   createInvitation,
+  getRoyalColorTheme,
   listActiveTemplates,
   listMyInvitations,
+  ROYAL_COLOR_THEMES,
   sanitizeSlug,
   sanitizeSlugInput,
   updateInvitationTemplate,
@@ -57,6 +59,7 @@ function OwnerStudioPage() {
   // All-in-One Creation Form
   const [category, setCategory] = useState<EventCategoryKey>('wedding');
   const [templateKey, setTemplateKey] = useState('royal-lanterns-velvet');
+  const [colorThemeId, setColorThemeId] = useState<string>(ROYAL_COLOR_THEMES[0]!.id);
   const [invLang, setInvLang] = useState<'ar' | 'en'>('ar');
   const [namesLang, setNamesLang] = useState<'ar' | 'en'>('ar');
   const [groomName, setGroomName] = useState('');
@@ -180,6 +183,7 @@ function OwnerStudioPage() {
   async function generateDeliveryAssets(params: {
     targetSlug: string;
     tplKey: string;
+    colorId?: string;
     coupleTitle: string;
     eventLabel: string;
     dateStr?: string | null;
@@ -193,6 +197,11 @@ function OwnerStudioPage() {
     setGeneratingAssets(true);
     setStoryVideoUrl(null);
     const preset = getTemplatePreset(params.tplKey);
+    const royalPal = getRoyalColorTheme(params.colorId);
+    const useRoyalColors = params.tplKey === 'royal-lanterns-velvet';
+    const activeAccent = useRoyalColors ? royalPal.accent : preset.theme.accent;
+    const activeGold = useRoyalColors ? royalPal.gold : preset.theme.gold;
+    const activeSurface = useRoyalColors ? royalPal.cardTop : preset.theme.surface;
     const inviteUrl = `${origin}/i/${params.targetSlug}`;
     const dateText = params.dateStr
       ? new Date(params.dateStr).toLocaleDateString('ar-EG', { dateStyle: 'full' })
@@ -207,24 +216,24 @@ function OwnerStudioPage() {
         venueText: params.venue ?? undefined,
         inviteUrl,
         photoUrl: params.photo || undefined,
-        accent: preset.theme.accent,
-        surface: preset.theme.surface,
-        gold: preset.theme.gold,
+        accent: activeAccent,
+        surface: activeSurface,
+        gold: activeGold,
         namesEn: params.namesEn,
       }),
       generateWhatsAppStickerAssets({
         phrase: params.phrase,
         coupleTitle: params.coupleTitle,
         inviteUrl,
-        accent: preset.theme.accent,
-        gold: preset.theme.gold,
+        accent: activeAccent,
+        gold: activeGold,
       }),
       generateInvitationQrCardPng({
         targetUrl: `${origin}/s/${params.targetSlug}`,
         coupleTitle: params.coupleTitle,
         subtitle: 'امسح الكود لفتح الدعوة وسماع الزغروطة 💌',
-        accent: preset.theme.accent,
-        gold: preset.theme.gold,
+        accent: activeAccent,
+        gold: activeGold,
       }),
     ]);
 
@@ -237,8 +246,8 @@ function OwnerStudioPage() {
       venue: params.venue ?? undefined,
       photo: params.photo,
       audioUrl: params.customAudioUrl,
-      accent: preset.theme.accent,
-      gold: preset.theme.gold,
+      accent: activeAccent,
+      gold: activeGold,
       namesEn: params.namesEn,
     });
     setCardPreviewUrl(cardPng);
@@ -341,6 +350,7 @@ function OwnerStudioPage() {
       brideParents,
       message,
       dressCode,
+      colorThemeId,
       photoUrl,
       audioUrl,
       soundEffect,
@@ -355,10 +365,11 @@ function OwnerStudioPage() {
       return;
     }
 
-    // 3. Auto-generate Couple Card PNG + Personalized 3D Sticker WebP/PNG right away!
+    // 3. Auto-generate Couple Card PNG + Personalized 3D Sticker WebP/PNG + Luxury QR right away!
     await generateDeliveryAssets({
       targetSlug: cleanSlug,
       tplKey: templateKey,
+      colorId: colorThemeId,
       coupleTitle,
       eventLabel: EVENT_CATEGORY_LABELS[category],
       dateStr: startsAt || null,
@@ -449,6 +460,39 @@ function OwnerStudioPage() {
                 </select>
               </div>
             </div>
+
+            {templateKey === 'royal-lanterns-velvet' && (
+              <div>
+                <label className="mb-1.5 block text-xs font-extrabold text-brand-900">
+                  🎨 لوحة ألوان القالب الملكي (نفس الـ 14 لون المخصصة في صفحة التجربة)
+                </label>
+                <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                  {ROYAL_COLOR_THEMES.map((pal) => {
+                    const selected = pal.id === colorThemeId;
+                    return (
+                      <button
+                        key={pal.id}
+                        type="button"
+                        onClick={() => setColorThemeId(pal.id)}
+                        className={`flex items-center gap-2 rounded-xl border px-2.5 py-1.5 text-start text-[11px] font-bold transition ${
+                          selected
+                            ? 'border-brand-800 bg-brand-50 text-brand-900 ring-2 ring-gold-500/60'
+                            : 'border-stone-200 bg-white text-stone-700 hover:border-stone-300'
+                        }`}
+                      >
+                        <span
+                          className="h-4 w-4 shrink-0 rounded-full"
+                          style={{
+                            background: `linear-gradient(135deg, ${pal.accent} 58%, ${pal.gold} 58%)`,
+                          }}
+                        />
+                        <span className="truncate">{pal.nameAr}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
@@ -823,7 +867,15 @@ function OwnerStudioPage() {
                   </p>
                   <button
                     type="button"
-                    onClick={() => playCelebrationSound(deliveredSound)}
+                    onClick={() => {
+                      if (stickerAudioUrl) {
+                        void new Audio(stickerAudioUrl).play().catch(() => {
+                          playCelebrationSound(deliveredSound);
+                        });
+                      } else {
+                        playCelebrationSound(deliveredSound);
+                      }
+                    }}
                     title="اضغط لسماع صوت الاستيكر"
                     className="group relative mx-auto block rounded-full transition-transform hover:scale-105 active:scale-95"
                   >
@@ -860,7 +912,7 @@ function OwnerStudioPage() {
                   {stickerAudioUrl && (
                     <div className="mt-4 rounded-xl border border-gold-500/30 bg-white p-3">
                       <p className="mb-2 text-[11px] font-bold text-brand-900">
-                        🔊 صوت الاستيكر ({SOUND_EFFECT_LABELS[deliveredSound]})
+                        🔊 صوت الاستيكر (الزغروطة المكررة مرتين / الصوت المخصص)
                       </p>
                       <audio
                         controls
@@ -871,7 +923,11 @@ function OwnerStudioPage() {
                         <Button
                           variant="secondary"
                           size="sm"
-                          onClick={() => playCelebrationSound(deliveredSound)}
+                          onClick={() => {
+                            void new Audio(stickerAudioUrl).play().catch(() => {
+                              playCelebrationSound(deliveredSound);
+                            });
+                          }}
                         >
                           تشغيل الصوت 🔊
                         </Button>
@@ -879,10 +935,13 @@ function OwnerStudioPage() {
                           variant="secondary"
                           size="sm"
                           onClick={() =>
-                            downloadDataUrl(stickerAudioUrl, `sound-${deliveredSlug}.wav`)
+                            downloadDataUrl(
+                              stickerAudioUrl,
+                              `sound-${deliveredSlug}.${stickerAudioUrl.includes('.wav') ? 'wav' : 'mp3'}`,
+                            )
                           }
                         >
-                          تحميل الصوت (WAV)
+                          تحميل الصوت ({stickerAudioUrl.includes('.wav') ? 'WAV' : 'MP3'})
                         </Button>
                       </div>
                     </div>
@@ -1099,6 +1158,7 @@ function OwnerStudioPage() {
                         void generateDeliveryAssets({
                           targetSlug: inv.slug,
                           tplKey: inv.template_key,
+                          colorId: content.colorThemeId,
                           coupleTitle,
                           eventLabel: ev ? EVENT_CATEGORY_LABELS[ev.category] : 'حفل زفاف',
                           dateStr: ev?.starts_at,

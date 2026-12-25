@@ -32,7 +32,8 @@ export const Route = createFileRoute('/i/$slug')({
         ? `يسعدنا دعوتكم لحضور ${inv.event.title} في ${inv.event.venue_name} — اضغط على الكارت لفتح الدعوة.`
         : `يسعدنا دعوتكم لحضور ${inv.event.title} — اضغط على الكارت لفتح الدعوة.`);
     const ogImage =
-      inv.content.photoUrl || 'https://farhetna.dataanalysistopfoods.workers.dev/og-image.jpg';
+      inv.content.photoUrl ||
+      'https://farhetna.dataanalysistopfoods.workers.dev/royal-card/showcase-hero-card.webp';
 
     return {
       meta: [
