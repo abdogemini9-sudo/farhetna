@@ -7,7 +7,7 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 interface InstallAppButtonProps {
-  variant?: 'header' | 'banner' | 'footer';
+  variant?: 'header' | 'header-compact' | 'footer';
 }
 
 export function InstallAppButton({ variant = 'header' }: InstallAppButtonProps) {
@@ -15,7 +15,6 @@ export function InstallAppButton({ variant = 'header' }: InstallAppButtonProps) 
   const [isInstalled, setIsInstalled] = useState(false);
   const [isIos, setIsIos] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
-  const [dismissedBanner, setDismissedBanner] = useState(false);
   const [installedToast, setInstalledToast] = useState(false);
 
   useEffect(() => {
@@ -69,11 +68,11 @@ export function InstallAppButton({ variant = 'header' }: InstallAppButtonProps) 
 
   const guideModal = showGuide && (
     <div
-      className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 grid place-items-center bg-black/65 p-4 backdrop-blur-xs"
       onClick={() => setShowGuide(false)}
     >
       <div
-        className="w-full max-w-sm rounded-3xl border border-gold-500/40 bg-ivory-50 p-6 text-center shadow-2xl"
+        className="w-full max-w-sm rounded-3xl border border-gold-500/45 bg-ivory-50 p-6 text-center shadow-2xl"
         onClick={(e) => e.stopPropagation()}
         dir="rtl"
       >
@@ -85,18 +84,18 @@ export function InstallAppButton({ variant = 'header' }: InstallAppButtonProps) 
         <h3 className="mt-3 font-serif text-xl font-bold text-brand-900">
           تثبيت تطبيق «فرحتنا» على موبايلك 📲
         </h3>
-        <p className="mt-1 text-xs text-stone-600">
+        <p className="mt-1 text-xs leading-relaxed text-stone-600">
           افتح المنصة كتطبيق مستقل على الشاشة الرئيسية بدون متصفح وبسرعة فائقة:
         </p>
 
         {isIos ? (
-          <ol className="mt-4 space-y-2 rounded-2xl border border-brand-800/12 bg-white p-4 text-start text-xs font-bold text-stone-800">
+          <ol className="mt-4 space-y-2 rounded-2xl border border-brand-800/12 bg-white p-4 text-start text-xs font-bold leading-relaxed text-stone-800">
             <li>1. اضغط على زر المشاركة (⬆️) أسفل متصفح Safari.</li>
             <li>2. مرّر لأسفل واختر «إضافة إلى الشاشة الرئيسية» (Add to Home Screen).</li>
             <li>3. اضغط «إضافة» (Add) بالأعلى — وسيظهر تطبيق «فرحتنا» فوراً!</li>
           </ol>
         ) : (
-          <ol className="mt-4 space-y-2 rounded-2xl border border-brand-800/12 bg-white p-4 text-start text-xs font-bold text-stone-800">
+          <ol className="mt-4 space-y-2 rounded-2xl border border-brand-800/12 bg-white p-4 text-start text-xs font-bold leading-relaxed text-stone-800">
             <li>1. اضغط على القائمة (⋮) أعلى متصفح Chrome أو Edge.</li>
             <li>2. اختر «تثبيت التطبيق» (Install app) أو «الإضافة إلى الشاشة الرئيسية».</li>
             <li>3. اضغط «تثبيت» — وسيظهر تطبيق «فرحتنا» بأيقونته على موبايلك فوراً!</li>
@@ -114,51 +113,10 @@ export function InstallAppButton({ variant = 'header' }: InstallAppButtonProps) 
     return (
       <div
         role="status"
-        className="fixed bottom-4 inset-x-4 z-50 mx-auto max-w-sm rounded-2xl bg-emerald-700 px-4 py-3 text-center text-xs font-extrabold text-white shadow-xl"
+        className="fixed bottom-20 inset-x-4 z-50 mx-auto max-w-sm rounded-2xl bg-emerald-700 px-4 py-3 text-center text-xs font-extrabold text-white shadow-xl md:bottom-5"
       >
         ✅ تم تثبيت تطبيق «فرحتنا» على جهازك بنجاح!
       </div>
-    );
-  }
-
-  if (variant === 'banner') {
-    if (dismissedBanner) return null;
-    return (
-      <>
-        <div className="fixed bottom-3 inset-x-3 z-40 mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl border border-gold-500/60 bg-brand-900/95 px-3.5 py-2.5 text-ivory-50 shadow-2xl backdrop-blur-md sm:hidden">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <img
-              src="/icon-192.png"
-              alt="فرحتنا"
-              className="h-10 w-10 shrink-0 rounded-xl border border-gold-500/60"
-            />
-            <div className="min-w-0">
-              <div className="truncate text-xs font-extrabold text-[#FFE5A8]">تطبيق فرحتنا</div>
-              <div className="truncate text-[11px] text-ivory-100/80">
-                نزّله على شاشة موبايلك كتطبيق 📲
-              </div>
-            </div>
-          </div>
-          <div className="flex shrink-0 items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => void handleInstallClick()}
-              className="rounded-full bg-[#E6C06C] px-3.5 py-1.5 text-xs font-extrabold text-brand-950 shadow-xs"
-            >
-              تثبيت
-            </button>
-            <button
-              type="button"
-              aria-label="إغلاق"
-              onClick={() => setDismissedBanner(true)}
-              className="rounded-full px-2 py-1 text-xs text-ivory-100/70 hover:text-white"
-            >
-              ✕
-            </button>
-          </div>
-        </div>
-        {guideModal}
-      </>
     );
   }
 
@@ -171,6 +129,35 @@ export function InstallAppButton({ variant = 'header' }: InstallAppButtonProps) 
           className="cursor-pointer font-bold text-brand-800 hover:underline"
         >
           📲 تنزيل كتطبيق على الموبايل
+        </button>
+        {guideModal}
+      </>
+    );
+  }
+
+  if (variant === 'header-compact') {
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() => void handleInstallClick()}
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-gold-500/70 bg-gradient-to-l from-[#5A0E19] to-[#741625] px-3 py-1.5 text-[11px] font-extrabold text-[#FFE5A8] shadow-xs transition active:scale-95"
+        >
+          <svg
+            className="h-3.5 w-3.5 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 3v12" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M5 20h14" />
+          </svg>
+          <span>نزّل التطبيق</span>
         </button>
         {guideModal}
       </>

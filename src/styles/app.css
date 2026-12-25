@@ -26,6 +26,8 @@
     background-color: var(--color-ivory-50);
     color: #241618;
     -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
     overflow-x: clip;
   }
 
@@ -48,6 +50,14 @@
       font-size: 16px;
     }
   }
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 .protected-card-shield,

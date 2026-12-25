@@ -89,27 +89,26 @@ function TryCardPreviewPage() {
     );
 
   return (
-    <div className="space-y-8 pb-10">
+    <div className="space-y-5 pb-4 sm:space-y-8 sm:pb-10">
       <header className="text-center">
         <StatusBadge tone="brand">معاينة تفاعلية محمية — بدون تحميل أو حفظ</StatusBadge>
-        <h1 className="mt-3 font-serif text-3xl font-bold text-brand-900 sm:text-4xl">
-          جرّب شكل كارت دعوتك بأسماءكم وألوانكم لايف ✨
+        <h1 className="mt-2 font-serif text-2xl font-bold text-brand-900 sm:mt-3 sm:text-4xl">
+          جرّب شكل كارت دعوتك لايف ✨
         </h1>
-        <p className="mx-auto mt-2 max-w-2xl text-sm text-stone-600">
-          اكتب الأسماء وبيانات بسيطة لمناسبتك واختار لوحة الألوان اللي تحبها وشوف شكل الكارت فوراً.
-          للحصول على النسخة الأصلية الكاملة بالظرف التفاعلي والاستيكر الصوتي بدون علامة مائية، اضغط
-          على زر الطلب عبر واتساب.
+        <p className="mx-auto mt-1.5 max-w-2xl text-xs leading-relaxed text-stone-600 sm:mt-2 sm:text-sm">
+          اختار لوحة الألوان اللي تحبها واكتب الأسماء وبيانات مناسبتك وشوف شكل الكارت فوراً قبل الطلب
+          عبر واتساب.
         </p>
       </header>
 
-      <div className="grid items-start gap-8 lg:grid-cols-12">
-        {/* Right Column (RTL first): Simple Customizer Inputs & Color Swatches */}
+      <div className="grid items-start gap-5 sm:gap-8 lg:grid-cols-12">
+        {/* Form Card: Second on Mobile (right below live preview), First on Desktop */}
         <Card
-          title="1. اكتب بياناتك واختار الألوان"
+          title="اكتب بياناتك واختار الألوان"
           subtitle="معاينة فورية فقط — التنفيذ الكامل يتم عن طريق فريق فرحتنا."
-          className="lg:col-span-5"
+          className="order-2 lg:order-1 lg:col-span-5"
         >
-          <div className="space-y-4">
+          <div className="space-y-3.5 sm:space-y-4">
             {/* Couple Names Language Toggle */}
             <div>
               <label className="mb-1.5 block text-xs font-bold text-stone-700">
@@ -150,7 +149,7 @@ function TryCardPreviewPage() {
             </div>
 
             {/* Couple Names */}
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
               <div>
                 <label className="mb-1 block text-xs font-bold text-stone-700">اسم العريس</label>
                 <input
@@ -178,7 +177,7 @@ function TryCardPreviewPage() {
             </div>
 
             {/* Venue & City */}
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-2.5 sm:grid-cols-2 sm:gap-3">
               <div>
                 <label className="mb-1 block text-xs font-bold text-stone-700">اسم القاعة</label>
                 <input
@@ -206,7 +205,7 @@ function TryCardPreviewPage() {
             </div>
 
             {/* Date & Time */}
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
               <div>
                 <label className="mb-1 block text-xs font-bold text-stone-700">تاريخ الحفل</label>
                 <input
@@ -306,10 +305,10 @@ function TryCardPreviewPage() {
           </div>
         </Card>
 
-        {/* Left Column: Strictly Protected Live Preview Card (No Download, Watermarked, Shielded) */}
-        <div className="lg:col-span-7">
+        {/* Preview Column: First on Mobile (instant live view!), Second on Desktop */}
+        <div className="order-1 lg:order-2 lg:col-span-7">
           <div
-            className="protected-card-shield relative overflow-hidden rounded-[32px] p-5 shadow-2xl sm:p-8"
+            className="protected-card-shield relative overflow-hidden rounded-[26px] p-4 shadow-2xl sm:rounded-[32px] sm:p-8"
             style={{ background: theme.outerBg }}
             onContextMenu={(e) => e.preventDefault()}
             onDragStart={(e) => e.preventDefault()}
@@ -596,6 +595,43 @@ function TryCardPreviewPage() {
               ⚠️ النسخة المعروضة للمعاينة بالعلامة المائية فقط — لا يمكن تحميلها أو استخدامها قبل
               التنفيذ عبر فريق فرحتنا.
             </p>
+          </div>
+
+          {/* Mobile Instant 14-Color Quick Switcher (right below the live card!) */}
+          <div className="mt-3 rounded-2xl border border-brand-800/12 bg-white p-3 shadow-xs lg:hidden">
+            <div className="mb-2 flex items-center justify-between text-[11px] font-extrabold text-brand-900">
+              <span>🎨 غيّر لون الكارت فوراً ({COLOR_THEMES.length} لون)</span>
+              <span className="text-brand-700">اسحب ←</span>
+            </div>
+            <div className="no-scrollbar flex gap-2 overflow-x-auto pb-0.5">
+              {COLOR_THEMES.map((opt) => {
+                const selected = opt.id === theme.id;
+                return (
+                  <button
+                    key={`m-${opt.id}`}
+                    type="button"
+                    onClick={() => {
+                      setThemeId(opt.id);
+                      setPrivacyLocked(false);
+                    }}
+                    className={`flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-extrabold transition active:scale-95 ${
+                      selected
+                        ? 'border-brand-800 bg-brand-800 text-[#FFE5A8] shadow-xs'
+                        : 'border-stone-200 bg-ivory-50 text-stone-700'
+                    }`}
+                  >
+                    <span
+                      className="h-4 w-4 shrink-0 rounded-full"
+                      style={{
+                        background: `linear-gradient(135deg, ${opt.accent} 58%, ${opt.gold} 58%)`,
+                        border: `1.5px solid ${opt.cardBottom}`,
+                      }}
+                    />
+                    <span>{opt.nameAr}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
