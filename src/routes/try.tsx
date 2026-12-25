@@ -106,7 +106,7 @@ function TryCardPreviewPage() {
         <Card
           title="اكتب بياناتك واختار الألوان"
           subtitle="معاينة فورية فقط — التنفيذ الكامل يتم عن طريق فريق فرحتنا."
-          className="order-2 lg:order-1 lg:col-span-5"
+          className="order-2 min-w-0 lg:order-1 lg:col-span-5"
         >
           <div className="space-y-3.5 sm:space-y-4">
             {/* Couple Names Language Toggle */}
@@ -306,7 +306,7 @@ function TryCardPreviewPage() {
         </Card>
 
         {/* Preview Column: First on Mobile (instant live view!), Second on Desktop */}
-        <div className="order-1 lg:order-2 lg:col-span-7">
+        <div className="order-1 min-w-0 max-w-full lg:order-2 lg:col-span-7">
           <div
             className="protected-card-shield relative overflow-hidden rounded-[26px] p-4 shadow-2xl sm:rounded-[32px] sm:p-8"
             style={{ background: theme.outerBg }}
@@ -598,12 +598,12 @@ function TryCardPreviewPage() {
           </div>
 
           {/* Mobile Instant 14-Color Quick Switcher (right below the live card!) */}
-          <div className="mt-3 rounded-2xl border border-brand-800/12 bg-white p-3 shadow-xs lg:hidden">
+          <div className="mt-3 w-full max-w-full overflow-hidden rounded-2xl border border-brand-800/12 bg-white p-3 shadow-xs lg:hidden">
             <div className="mb-2 flex items-center justify-between text-[11px] font-extrabold text-brand-900">
               <span>🎨 غيّر لون الكارت فوراً ({COLOR_THEMES.length} لون)</span>
               <span className="text-brand-700">اسحب ←</span>
             </div>
-            <div className="no-scrollbar flex gap-2 overflow-x-auto pb-0.5">
+            <div className="no-scrollbar flex w-full max-w-full gap-2 overflow-x-auto pb-0.5">
               {COLOR_THEMES.map((opt) => {
                 const selected = opt.id === theme.id;
                 return (

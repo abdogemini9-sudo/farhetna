@@ -96,7 +96,7 @@ function HomePage() {
         />
 
         <div className="relative grid items-center gap-7 lg:grid-cols-12 lg:gap-10">
-          <div className="space-y-4 text-center lg:col-span-7 lg:space-y-5 lg:text-start">
+          <div className="min-w-0 space-y-4 text-center lg:col-span-7 lg:space-y-5 lg:text-start">
             <span className="inline-flex items-center rounded-full border border-gold-500/45 bg-gold-500/15 px-3.5 py-1 text-[11px] font-extrabold text-[#FFE5A8] sm:px-4 sm:py-1.5 sm:text-xs">
               ✨ منصة فرحتنا — تصميم وتنفيذ حصري حسب الطلب
             </span>
@@ -134,22 +134,22 @@ function HomePage() {
               </Link>
             </div>
 
-            {/* Clean Swipeable Highlights Strip on Mobile */}
-            <div className="no-scrollbar -mx-1 flex items-center gap-2 overflow-x-auto px-1 pt-1 sm:flex-wrap sm:justify-center sm:overflow-visible lg:justify-start">
-              <span className="shrink-0 rounded-full border border-white/15 bg-white/8 px-3 py-1 text-[11px] font-bold text-[#F6DFB7]">
+            {/* Clean Centered Highlights Strip (All 3 Visible, Zero Edge Clipping) */}
+            <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1 lg:justify-start">
+              <span className="rounded-full border border-white/15 bg-white/8 px-2.5 py-1 text-[11px] font-bold text-[#F6DFB7]">
                 ✓ تنفيذ مخصص لكل عروسين
               </span>
-              <span className="shrink-0 rounded-full border border-white/15 bg-white/8 px-3 py-1 text-[11px] font-bold text-[#F6DFB7]">
+              <span className="rounded-full border border-white/15 bg-white/8 px-2.5 py-1 text-[11px] font-bold text-[#F6DFB7]">
                 ✓ استيكر 3D بالزغروطة
               </span>
-              <span className="shrink-0 rounded-full border border-white/15 bg-white/8 px-3 py-1 text-[11px] font-bold text-[#F6DFB7]">
+              <span className="rounded-full border border-white/15 bg-white/8 px-2.5 py-1 text-[11px] font-bold text-[#F6DFB7]">
                 ✓ QR فاخر + فيديو ستوري
               </span>
             </div>
           </div>
 
           {/* Centered Royal Card Showcase Frame + Tidy Interactive Pills */}
-          <div className="flex flex-col items-center lg:col-span-5">
+          <div className="flex min-w-0 flex-col items-center lg:col-span-5">
             <div className="relative w-full max-w-[235px] sm:max-w-[295px]">
               <img
                 src="/royal-card/showcase-hero-card.webp"
