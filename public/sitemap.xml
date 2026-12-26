@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:xhtml="http://www.w3.org/1999/xhtml"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+>
+  <url>
+    <loc>https://farhetna.dataanalysistopfoods.workers.dev/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="ar-EG" href="https://farhetna.dataanalysistopfoods.workers.dev/" />
+    <xhtml:link rel="alternate" hreflang="ar-SA" href="https://farhetna.dataanalysistopfoods.workers.dev/" />
+    <xhtml:link rel="alternate" hreflang="ar-AE" href="https://farhetna.dataanalysistopfoods.workers.dev/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://farhetna.dataanalysistopfoods.workers.dev/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://farhetna.dataanalysistopfoods.workers.dev/" />
+    <image:image>
+      <image:loc>https://farhetna.dataanalysistopfoods.workers.dev/royal-card/showcase-hero-card.webp</image:loc>
+      <image:title>كارت دعوة فرح رقمي ملكي — منصة فرحتنا</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://farhetna.dataanalysistopfoods.workers.dev/sound-sticker/wedding-sticker-clean.webp</image:loc>
+      <image:title>استيكر زفاف واتساب 3D بالزغروطة — منصة فرحتنا</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://farhetna.dataanalysistopfoods.workers.dev/try</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+    <xhtml:link rel="alternate" hreflang="ar-EG" href="https://farhetna.dataanalysistopfoods.workers.dev/try" />
+    <xhtml:link rel="alternate" hreflang="ar-SA" href="https://farhetna.dataanalysistopfoods.workers.dev/try" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://farhetna.dataanalysistopfoods.workers.dev/try" />
+  </url>
+
+  <url>
+    <loc>https://farhetna.dataanalysistopfoods.workers.dev/demo/royal-lanterns-velvet</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <url>
+    <loc>https://farhetna.dataanalysistopfoods.workers.dev/demo/minimalism-v3-dark-red</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+
+  <url>
+    <loc>https://farhetna.dataanalysistopfoods.workers.dev/demo/dark-red</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://farhetna.dataanalysistopfoods.workers.dev/demo/minimalism-dark-blue</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://farhetna.dataanalysistopfoods.workers.dev/demo/jasmine-white</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://farhetna.dataanalysistopfoods.workers.dev/demo/pearl-white</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://farhetna.dataanalysistopfoods.workers.dev/demo/baroque-gold</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://farhetna.dataanalysistopfoods.workers.dev/demo/emerald-gold</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://farhetna.dataanalysistopfoods.workers.dev/demo/blush-rose</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://farhetna.dataanalysistopfoods.workers.dev/s/mahmoud-huda-royal</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://farhetna.dataanalysistopfoods.workers.dev/i/mahmoud-huda-royal</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://farhetna.dataanalysistopfoods.workers.dev/brochure/farhetna-vip-features.pdf</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+</urlset>

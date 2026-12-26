@@ -1,10 +1,27 @@
 import { useState } from 'react';
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { Button, StatusBadge } from '@/components/ui';
+import { ARAB_REGIONS, buildHomeJsonLd, SEO_FAQS, SITE_URL } from '@/lib/seo';
 import { FARHETNA_TEMPLATES, type FarhetnaTemplatePreset } from '@/modules/invitations/presets';
 import { generateQrDataUrl } from '@/modules/sharing';
 
 export const Route = createFileRoute('/')({
+  head: () => ({
+    links: [
+      { rel: 'canonical', href: `${SITE_URL}/` },
+      { rel: 'alternate', hrefLang: 'ar-EG', href: `${SITE_URL}/` },
+      { rel: 'alternate', hrefLang: 'ar-SA', href: `${SITE_URL}/` },
+      { rel: 'alternate', hrefLang: 'ar-AE', href: `${SITE_URL}/` },
+      { rel: 'alternate', hrefLang: 'ar', href: `${SITE_URL}/` },
+      { rel: 'alternate', hrefLang: 'x-default', href: `${SITE_URL}/` },
+    ],
+    scripts: [
+      {
+        type: 'application/ld+json',
+        children: buildHomeJsonLd(),
+      },
+    ],
+  }),
   component: HomePage,
 });
 
@@ -490,6 +507,85 @@ function HomePage() {
               جرّب كارتك أولاً ✨
             </Button>
           </Link>
+        </div>
+      </section>
+
+      {/* Arab World Service Coverage & VIP PDF Brochure */}
+      <section className="grid gap-4 md:grid-cols-12">
+        <div className="rounded-[24px] border border-brand-800/12 bg-white p-5 shadow-xs md:col-span-7 sm:p-6">
+          <StatusBadge tone="brand">نخدم مصر وكافة دول الوطن العربي</StatusBadge>
+          <h2 className="mt-2.5 font-serif text-xl font-bold text-brand-900 sm:text-2xl">
+            دعوات رقمية مصممة لضيوفكم في أي مكان بالعالم
+          </h2>
+          <p className="mt-1.5 text-xs leading-relaxed text-stone-600 sm:text-sm">
+            سواء فرحكم في القاهرة أو الإسكندرية أو الرياض أو دبي أو الكويت أو الدوحة أو عمّان —
+            دعوتكم بتفتح فوراً على أي موبايل مع خريطة القاعة ودعم كامل للعربية والإنجليزية.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-1.5">
+            {ARAB_REGIONS.map((region) => (
+              <span
+                key={region}
+                className="rounded-full border border-gold-500/35 bg-ivory-100 px-3 py-1 text-[11px] font-bold text-brand-900"
+              >
+                📍 {region}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-col justify-between rounded-[24px] border border-gold-500/45 bg-gradient-to-br from-[#FFF8EB] to-[#F3E2C5] p-5 shadow-xs md:col-span-5 sm:p-6">
+          <div>
+            <span className="inline-flex rounded-full bg-brand-800 px-3 py-0.5 text-[10px] font-extrabold text-[#FFE5A8]">
+              📄 كتالوج PDF مجاني للعروسين
+            </span>
+            <h3 className="mt-2.5 font-serif text-xl font-bold text-brand-900">
+              دليل أقوى 5 إضافات ملكية لليلة فرحك
+            </h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-stone-700">
+              تصفّح أو شارك ملف الـ PDF مع شريك حياتك: باركود دخول القاعة، ألبوم صور الضيوف والتهنئة
+              الصوتية، دعوات باسم كل ضيف، هدية العروسين، وبوابة المتابعة الخاصة.
+            </p>
+          </div>
+          <a
+            href="/brochure/farhetna-vip-features.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-800 px-5 py-2.5 text-xs font-extrabold text-[#FFE5A8] no-underline shadow-sm transition hover:bg-brand-900"
+          >
+            فتح وتحميل الدليل (PDF) 📥
+          </a>
+        </div>
+      </section>
+
+      {/* SEO & User FAQ Section (Synced with FAQPage JSON-LD) */}
+      <section id="faq" className="scroll-mt-16 space-y-4 sm:space-y-5">
+        <div className="text-center">
+          <StatusBadge tone="brand">الأسئلة الشائعة</StatusBadge>
+          <h2 className="mt-2.5 font-serif text-2xl font-bold text-brand-900 sm:text-3xl">
+            كل ما تريد معرفته عن دعوات فرحتنا
+          </h2>
+        </div>
+
+        <div className="mx-auto max-w-3xl space-y-2.5">
+          {SEO_FAQS.map((faq) => (
+            <details
+              key={faq.question}
+              className="group rounded-2xl border border-brand-800/12 bg-white px-4 py-3.5 shadow-xs open:border-gold-500/60 open:bg-ivory-50/70 sm:px-5 sm:py-4"
+            >
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-extrabold text-brand-900">
+                <span>{faq.question}</span>
+                <span
+                  aria-hidden="true"
+                  className="shrink-0 text-base text-gold-600 transition-transform group-open:rotate-45"
+                >
+                  +
+                </span>
+              </summary>
+              <p className="mt-2.5 text-xs leading-relaxed text-stone-600 sm:text-sm">
+                {faq.answer}
+              </p>
+            </details>
+          ))}
         </div>
       </section>
 

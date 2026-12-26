@@ -1,6 +1,7 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { Button, Card, EmptyState, ErrorState, LoadingState, StatusBadge } from '@/components/ui';
+import { buildNoIndexMeta } from '@/lib/seo';
 import type { EventCategoryKey } from '@/lib/supabase';
 import { useAuth } from '@/modules/auth';
 import { createEvent, EVENT_CATEGORY_LABELS, listMyEvents, type EventRow } from '@/modules/events';
@@ -33,6 +34,7 @@ import {
 } from '@/modules/sharing';
 
 export const Route = createFileRoute('/studio')({
+  head: () => ({ meta: buildNoIndexMeta('استوديو التنفيذ | فرحتنا') }),
   component: OwnerStudioPage,
 });
 

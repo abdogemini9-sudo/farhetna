@@ -1,0 +1,50 @@
+User-agent: *
+Allow: /
+Allow: /try
+Allow: /demo/
+Allow: /s/
+Allow: /i/
+Allow: /brochure/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /login
+Disallow: /studio
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /operator
+Disallow: /reseller
+Disallow: /billing
+Disallow: /ai-studio
+Disallow: /invitations/
+Disallow: /status
+Disallow: /modules
+
+# Explicitly welcome AI Search & Answer Engines for Arab-world discovery
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+Sitemap: https://farhetna.dataanalysistopfoods.workers.dev/sitemap.xml

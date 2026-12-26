@@ -1,9 +1,11 @@
 import { type FormEvent, useState } from 'react';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { BrandLogo, Button, Card, EmptyState, ErrorState } from '@/components/ui';
+import { buildNoIndexMeta } from '@/lib/seo';
 import { sendPasswordResetEmail, signInWithEmail, useAuth } from '@/modules/auth';
 
 export const Route = createFileRoute('/login')({
+  head: () => ({ meta: buildNoIndexMeta('تسجيل الدخول | فرحتنا') }),
   component: LoginPage,
 });
 

@@ -1,9 +1,25 @@
 import { useState } from 'react';
 import { Link, createFileRoute } from '@tanstack/react-router';
+import { DEFAULT_OG_IMAGE, SITE_URL } from '@/lib/seo';
 import { PublicInvitationView, type PublicInvitationPayload } from '@/modules/invitations';
 import { FARHETNA_TEMPLATES, getTemplatePreset } from '@/modules/invitations/presets';
 
 export const Route = createFileRoute('/demo/$tpl')({
+  head: ({ params }) => {
+    const preset = getTemplatePreset(params.tpl);
+    const title = `نموذج ${preset.nameAr} — دعوة زفاف رقمية فاخرة | فرحتنا`;
+    return {
+      meta: [
+        { title },
+        { name: 'description', content: `${preset.descriptionAr} — معاينة حية من منصة فرحتنا.` },
+        { property: 'og:title', content: title },
+        { property: 'og:description', content: preset.descriptionAr },
+        { property: 'og:url', content: `${SITE_URL}/demo/${preset.key}` },
+        { property: 'og:image', content: DEFAULT_OG_IMAGE },
+      ],
+      links: [{ rel: 'canonical', href: `${SITE_URL}/demo/${preset.key}` }],
+    };
+  },
   component: DemoTemplatePage,
 });
 

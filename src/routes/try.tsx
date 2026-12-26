@@ -1,9 +1,29 @@
 import { useEffect, useState } from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 import { Card, StatusBadge } from '@/components/ui';
+import { DEFAULT_OG_IMAGE, SITE_URL } from '@/lib/seo';
 import { ROYAL_COLOR_THEMES as COLOR_THEMES } from '@/modules/invitations';
 
 export const Route = createFileRoute('/try')({
+  head: () => ({
+    meta: [
+      { title: 'جرّب تصميم كارت دعوة فرحك بالاسم والألوان لايف | فرحتنا' },
+      {
+        name: 'description',
+        content:
+          'اكتب اسم العريس والعروسة (عربي أو إنجليزي) واسم القاعة والتاريخ وجرّب 14 لوحة ألوان ملكية لكارت دعوة الزفاف لايف قبل الطلب عبر واتساب — منصة فرحتنا.',
+      },
+      { property: 'og:title', content: 'جرّب كارت دعوة فرحك بالاسم والألوان لايف | فرحتنا' },
+      {
+        property: 'og:description',
+        content:
+          'معاينة فورية لـ 14 لون ملكي مخصص لدعوات الزفاف والخطوبة وكتب الكتاب في مصر والوطن العربي.',
+      },
+      { property: 'og:url', content: `${SITE_URL}/try` },
+      { property: 'og:image', content: DEFAULT_OG_IMAGE },
+    ],
+    links: [{ rel: 'canonical', href: `${SITE_URL}/try` }],
+  }),
   component: TryCardPreviewPage,
 });
 

@@ -11,6 +11,7 @@ import {
 import { AppShell } from '@/components/layout/AppShell';
 import { Button, ErrorState } from '@/components/ui';
 import { AuthProvider } from '@/modules/auth';
+import { DEFAULT_OG_IMAGE, SITE_URL } from '@/lib/seo';
 import appCss from '@/styles/app.css?url';
 
 export const Route = createRootRoute({
@@ -23,28 +24,53 @@ export const Route = createRootRoute({
       { name: 'apple-mobile-web-app-capable', content: 'yes' },
       { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
       { name: 'apple-mobile-web-app-title', content: 'فرحتنا' },
-      { title: 'فرحتنا | منصة الدعوات الرقمية الفاخرة' },
+      { name: 'robots', content: 'index, follow, max-image-preview:large, max-snippet:-1' },
+      { name: 'author', content: 'فرحتنا | FARHETNA' },
+      { name: 'geo.region', content: 'EG' },
+      { name: 'geo.placename', content: 'Egypt & Arab World' },
+      {
+        name: 'keywords',
+        content:
+          'دعوة فرح الكترونية, دعوات رقمية مصر, دعوة زفاف الكترونية, تصميم دعوة فرح واتساب, كارت فرح اونلاين, دعوة خطوبة رقمية, دعوة كتب كتاب الكترونية, استيكر زغروطة واتساب, باركود دخول قاعة, دعوات زفاف فاخرة, دعوات الكترونية السعودية الامارات, فرحتنا',
+      },
+      { title: 'فرحتنا | أفضل منصة دعوات زفاف وخطوبة رقمية فاخرة في مصر والوطن العربي' },
       {
         name: 'description',
         content:
-          'منصة فرحتنا — نصمّم وننفّذ دعوة فرحك أو خطوبتك الرقمية بفخامة الظرف الملكي واستيكر الزغروطة وكود QR.',
+          'منصة فرحتنا — نصمّم وننفّذ دعوة فرحك أو خطوبتك أو كتب كتابك الرقمية بفخامة الظرف الملكي والختم الشمعي و14 لوناً، مع استيكر واتساب 3D بالزغروطة وخريطة Google Maps وتأكيد الحضور RSVP وكود QR في مصر والسعودية والإمارات والوطن العربي.',
       },
       { property: 'og:type', content: 'website' },
-      { property: 'og:title', content: 'فرحتنا | منصة الدعوات الرقمية الفاخرة' },
+      { property: 'og:site_name', content: 'فرحتنا | FARHETNA' },
+      { property: 'og:locale', content: 'ar_EG' },
+      { property: 'og:locale:alternate', content: 'ar_SA' },
+      { property: 'og:locale:alternate', content: 'ar_AE' },
+      { property: 'og:url', content: `${SITE_URL}/` },
+      {
+        property: 'og:title',
+        content: 'فرحتنا | دعوات زفاف وخطوبة رقمية فاخرة في مصر والوطن العربي',
+      },
       {
         property: 'og:description',
         content:
-          'نصمّم وننفّذ دعوة فرحك الرقمية بفخامة الظرف الملكي مع استيكر الزغروطة وخريطة القاعة وتأكيد الحضور.',
+          'نصمّم وننفّذ دعوة فرحك الرقمية بفخامة الظرف الملكي مع استيكر الزغروطة 3D، خريطة القاعة، تأكيد الحضور RSVP، وكود QR فاخر.',
       },
-      { property: 'og:image', content: '/royal-card/showcase-hero-card.webp' },
+      { property: 'og:image', content: DEFAULT_OG_IMAGE },
+      { property: 'og:image:alt', content: 'نموذج كارت دعوة فرح رقمي ملكي من منصة فرحتنا' },
       { name: 'twitter:card', content: 'summary_large_image' },
-      { name: 'twitter:image', content: '/royal-card/showcase-hero-card.webp' },
+      { name: 'twitter:title', content: 'فرحتنا | دعوات رقمية فاخرة في مصر والوطن العربي' },
+      {
+        name: 'twitter:description',
+        content:
+          'كارت زفاف ملكي بظرف وختم شمعي + استيكر واتساب 3D بالزغروطة + كود QR وتأكيد حضور الضيوف RSVP.',
+      },
+      { name: 'twitter:image', content: DEFAULT_OG_IMAGE },
     ],
     links: [
       { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
       { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
       { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
       { rel: 'manifest', href: '/manifest.webmanifest' },
+      { rel: 'sitemap', type: 'application/xml', href: '/sitemap.xml' },
       { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
       { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
       {
